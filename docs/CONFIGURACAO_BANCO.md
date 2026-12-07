@@ -1,282 +1,224 @@
-# Configuração do banco e do ambiente local
+Bocatto - como configurar o banco e rodar o projeto
+===================================================
 
-Guia passo a passo para rodar o Bocatto em qualquer computador com PostgreSQL
-instalado. A visão geral do projeto está no [README](../README.md).
+Passo a passo para rodar o Bocatto em qualquer computador com PostgreSQL. A explicação de como o projeto funciona está no DOCUMENTACAO_TECNICA.md, aqui nesta pasta.
 
-| Peça | Endereço |
-|---|---|
-| Front-end | http://localhost:4100 |
-| API | http://localhost:4444 |
-| PostgreSQL | localhost:5432, banco `db-bocatto` |
+Endereços:
 
-> **Regra do projeto:** a estrutura do banco é definida **pelas migrations**
-> (`api-bocatto/migrations/`).
->
-> **Atalho pelo DataGrip:** os scripts em `db-bocatto/sql/` apagam e recriam o
-> banco inteiro, já com os dados de teste. Veja a [seção 10](#10-recriar-o-banco-pelo-datagrip-scripts-sql).
+- site: http://localhost:4100
+- API: http://localhost:4444
+- banco: localhost:5432, banco db-bocatto
 
----
+A estrutura do banco é criada pelas migrations (pasta api-bocatto/migrations). Também dá para recriar tudo pelo DataGrip com os scripts da pasta db-bocatto/sql (explicado no final).
 
-## 1. Requisitos
 
-| Ferramenta | Versão recomendada | Conferir com |
-|---|---|---|
-| PostgreSQL | **16** (é a versão usada no desenvolvimento) | `psql --version` |
-| Node.js | **20 LTS** (mínimo 20.11) ou 22 LTS | `node -v` |
-| npm | o que vem com o Node | `npm -v` |
+O que precisa ter instalado
+---------------------------
 
-Instalar o PostgreSQL 16:
+- PostgreSQL 16 (confere com psql --version)
+- Node.js 20 ou mais novo (confere com node -v)
+- npm, que já vem com o Node
 
-- **Ubuntu / WSL:** `sudo apt install postgresql` (o Ubuntu 24.04 já traz a versão 16).
-- **Windows (sem WSL):** instalador oficial em https://www.postgresql.org/download/windows/.
-  Ele já inclui o `psql`, o `pg_dump` e o `pg_restore`.
-- **macOS:** `brew install postgresql@16` ou o Postgres.app.
+Para instalar o PostgreSQL:
 
-Para confirmar que o servidor está rodando, use `pg_isready -h localhost -p 5432`.
-A resposta esperada é `accepting connections`.
+- Ubuntu ou WSL: sudo apt install postgresql
+- Windows: instalador do site oficial (postgresql.org/download/windows)
+- macOS: brew install postgresql@16
 
----
+Para saber se o PostgreSQL está rodando: pg_isready -h localhost -p 5432. Tem que aparecer "accepting connections".
 
-## 2. Criar o banco (só na primeira vez)
 
-O Bocatto usa o usuário administrador **`postgres`**, o mesmo dos outros projetos
-locais. Só é preciso criar o banco:
+Criar o banco (só na primeira vez)
+----------------------------------
 
-```bash
+O projeto usa o usuário postgres. Só precisa criar o banco:
+
+```
 sudo -u postgres psql -c 'CREATE DATABASE "db-bocatto" ENCODING '"'"'UTF8'"'"' TEMPLATE template0;'
-# Windows/macOS:  psql -U postgres -c "CREATE DATABASE \"db-bocatto\" ENCODING 'UTF8' TEMPLATE template0;"
 ```
 
-- O nome `db-bocatto` tem hífen, então **precisa de aspas duplas** no SQL.
-- Não crie nenhuma tabela à mão. As migrations fazem isso no passo 5.
-- O usuário `postgres` precisa ter uma senha, porque a API conecta por `localhost`
-  com senha. Se você não souber qual é, procure no `.env` de outro projeto que
-  use o `postgres`. Trocar a senha (`sudo -u postgres psql -c '\password postgres'`)
-  quebra os outros projetos até você atualizar o `.env` de cada um.
+No Windows ou macOS:
 
-Para testar o acesso (vai pedir a senha):
+```
+psql -U postgres -c "CREATE DATABASE \"db-bocatto\" ENCODING 'UTF8' TEMPLATE template0;"
+```
 
-```bash
+O nome tem hífen, por isso precisa das aspas duplas no SQL. Não crie tabela na mão, as migrations fazem isso.
+
+O usuário postgres precisa ter senha, porque a API conecta por localhost com senha. Cuidado ao trocar essa senha: os outros projetos que usam o postgres param de funcionar até você atualizar o .env deles.
+
+Para testar se conecta (vai pedir a senha):
+
+```
 psql -h localhost -p 5432 -U postgres -d db-bocatto -c "select current_database(), current_user;"
 ```
 
-> **Opcional: usuário exclusivo.** Para isolar o Bocatto dos outros projetos, crie
-> um usuário só para ele e use-o no `.env`:
-> `CREATE ROLE bocatto LOGIN PASSWORD '...'; ALTER DATABASE "db-bocatto" OWNER TO bocatto;`
 
----
+Arquivo .env da API
+-------------------
 
-## 3. Variáveis de ambiente
-
-### API: `api-bocatto/.env`
-
-```bash
+```
 cd api-bocatto
 cp .env.example .env
 ```
 
-Abra o `.env` e preencha:
+Depois abra o .env e preencha:
 
-| Variável | Valor |
-|---|---|
-| `POSTGRES_HOST` | `localhost` |
-| `POSTGRES_PORT` | `5432` |
-| `POSTGRES_DATABASE` | `db-bocatto` |
-| `POSTGRES_USER` | `postgres` |
-| `POSTGRES_PASSWORD` | a senha do usuário `postgres` (só no `.env`, nunca no Git) |
-| `JWT_SECRET` | uma chave gerada com o comando abaixo (mínimo 32 caracteres) |
-| `SEED_SENHA` | senha das contas de demonstração (desenvolvimento: `123456`) |
-| `PORT` | `4444` |
-| `CORS_ORIGINS` | `http://localhost:4100` |
+- POSTGRES_HOST: localhost
+- POSTGRES_PORT: 5432
+- POSTGRES_DATABASE: db-bocatto
+- POSTGRES_USER: postgres
+- POSTGRES_PASSWORD: a senha do postgres
+- JWT_SECRET: uma chave com pelo menos 32 caracteres (comando para gerar logo abaixo)
+- SEED_SENHA: senha das contas de teste (123456)
+- PORT: 4444
+- CORS_ORIGINS: http://localhost:4100
 
-Para gerar o `JWT_SECRET`:
+Para gerar o JWT_SECRET:
 
-```bash
+```
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
-A API valida tudo ao iniciar. Se faltar uma variável ou ela estiver inválida, a API
-não sobe e mostra o nome da variável com problema.
+Se faltar alguma variável ou ela estiver errada, a API não sobe e mostra qual é o problema.
 
-> O `.env` está no `.gitignore` e **nunca vai para o Git**. Só o `.env.example`,
-> que não tem segredos, é versionado.
+O .env nunca vai para o Git. Só o .env.example, que não tem senha de verdade.
 
-### Front-end: `front-bocatto/.env.local` (opcional)
+O site não precisa de .env. Ele já procura a API em http://localhost:4444. Só se a API estiver em outro endereço, copie o front-bocatto/.env.example para .env.local e mude ali.
 
-O front já procura a API em `http://localhost:4444`. Só crie o arquivo se a API
-estiver em outro endereço:
 
-```bash
-cd front-bocatto
-cp .env.example .env.local     # NEXT_PUBLIC_API_URL=http://localhost:4444
+Instalar as dependências
+------------------------
+
 ```
-
----
-
-## 4. Instalar as dependências
-
-```bash
-cd api-bocatto   && npm ci
+cd api-bocatto && npm ci
 cd ../front-bocatto && npm ci
 ```
 
-O `npm ci` instala exatamente as versões do `package-lock.json`. É o mesmo
-resultado em qualquer computador.
+O npm ci instala exatamente as versões do package-lock.json, então fica igual em qualquer computador.
 
----
 
-## 5. Migrations (estrutura do banco)
+Criar as tabelas (migrations)
+-----------------------------
 
-Rode sempre dentro de `api-bocatto/`:
+Dentro de api-bocatto:
 
-```bash
-npm run db:migrate:status   # lista as migrations: "up" = aplicada, "down" = pendente
-npm run db:migrate          # aplica as pendentes, em ordem
+```
+npm run db:migrate:status
+npm run db:migrate
 ```
 
-As migrations aplicadas ficam registradas na tabela `SequelizeMeta`. Rodar
-`db:migrate` de novo só aplica as que ainda faltam e nunca recria o que já existe.
+O primeiro mostra quais migrations já rodaram ("up") e quais faltam ("down"). O segundo roda as que faltam, em ordem. Rodar de novo não recria nada, só aplica o que ainda falta.
 
-O que as migrations criam:
+Tabelas criadas:
 
-| Tabela | Destaques |
-|---|---|
-| `usuarios` | e-mail único; `perfil` só aceita `cliente` ou `admin` |
-| `categorias` | nome único |
-| `produtos` | FK para categorias (RESTRICT); `preco > 0`; índice por categoria |
-| `enderecos` | FK para usuarios (CASCADE); índice por usuário |
-| `pedidos` | FK para usuarios (RESTRICT); status validado; `total = subtotal + taxa_entrega`; índices por usuário e por status |
-| `pedido_itens` | FK para pedidos (CASCADE) e produtos (SET NULL: excluir um produto mantém o item no histórico); quantidade e preço positivos; um produto por pedido; índice por produto |
+- usuarios: e-mail único e perfil cliente ou admin
+- categorias: nome único
+- produtos: ligados a uma categoria, com preço maior que zero
+- enderecos: ligados ao usuário (apagar o usuário apaga os endereços)
+- pedidos: ligados ao usuário, com status e total = subtotal + taxa
+- pedido_itens: ligados ao pedido e ao produto (excluir o produto não apaga o item)
 
-> ⚠️ `npm run db:migrate:undo` **desfaz** a última migration, e isso pode apagar
-> uma tabela com dados. Só use se souber o que está desfazendo.
+Cuidado com o npm run db:migrate:undo: ele desfaz a última migration e pode apagar uma tabela com dados.
 
----
 
-## 6. Seeders (dados de demonstração)
+Colocar os dados de teste (seeders)
+-----------------------------------
 
-```bash
+```
 npm run db:seed
 ```
 
-O seed cria:
-- `admin@bocatto.com` (admin);
-- `cliente@bocatto.com` (cliente), com 2 endereços ("Casa" e "Trabalho") e
-  3 pedidos de exemplo (entregue, cancelado e em preparo);
-- 4 categorias e 10 produtos do cardápio, todos com foto.
+Isso cria:
 
-As duas contas usam a senha **`123456`** (valor de `SEED_SENHA` no `api-bocatto/.env`).
-É uma senha só para desenvolvimento: não use em produção.
+- admin@bocatto.com (admin)
+- cliente@bocatto.com (cliente), com os endereços Casa e Trabalho e 3 pedidos de exemplo
+- 4 categorias e 10 produtos do cardápio, todos com foto
 
-Os seeders executados ficam registrados na tabela `SequelizeData`. Rodar
-`db:seed` de novo **não duplica** os dados.
+As duas contas usam a senha 123456, que vem do SEED_SENHA do .env. É senha só para testar.
 
-Para remover só os dados de demonstração: `npm run db:seed:undo`. Isso apaga
-também os pedidos feitos com as contas de demonstração.
+Rodar o db:seed de novo não duplica os dados. Para tirar os dados de teste: npm run db:seed:undo (isso apaga também os pedidos dessas contas).
 
----
 
-## 7. Iniciar o projeto
+Rodar o projeto
+---------------
 
-Use dois terminais:
+Com dois terminais:
 
-```bash
-# Terminal 1 — API (porta 4444, reinicia sozinha ao salvar)
+```
 cd api-bocatto
 npm run dev
-# esperado: "Conectado ao banco de dados." e "API do Bocatto rodando em http://localhost:4444"
 
-# Terminal 2 — Front-end (porta 4100)
 cd front-bocatto
 npm run dev
 ```
 
-Depois, abra http://localhost:4100.
+A API tem que mostrar "Conectado ao banco de dados." e "API do Bocatto rodando em http://localhost:4444". Depois é só abrir http://localhost:4100.
 
----
 
-## 8. Verificar se tudo está conectado
+Conferir se está tudo funcionando
+---------------------------------
 
-| O quê | Como | Resultado esperado |
-|---|---|---|
-| Banco acessível | `pg_isready -h localhost -p 5432` | `accepting connections` |
-| Migrations aplicadas | `npm run db:migrate:status` (em `api-bocatto/`) | todas como `up` |
-| Tabelas criadas | `psql -h localhost -U postgres -d db-bocatto -c '\dt'` | 8 tabelas: as 6 do sistema, mais `SequelizeMeta` e `SequelizeData` |
-| API + banco | `curl http://localhost:4444/health` | `{"status":"ok","banco":"ok"}` |
-| Cardápio pela API | `curl http://localhost:4444/produtos` | lista com os produtos |
-| Front ↔ API | abrir http://localhost:4100 | o cardápio aparece com os produtos |
+- banco ligado: pg_isready -h localhost -p 5432 mostra "accepting connections"
+- migrations: npm run db:migrate:status mostra tudo como "up"
+- tabelas: psql -h localhost -U postgres -d db-bocatto -c '\dt' mostra 8 tabelas (as 6 do sistema e as 2 do Sequelize)
+- API e banco: abrir http://localhost:4444/health tem que mostrar {"status":"ok","banco":"ok"}
+- cardápio pela API: http://localhost:4444/produtos mostra a lista de produtos
+- site: http://localhost:4100 abre o login
 
-Se o `/health` responder `503` com `"banco":"indisponível"`, a API está no ar mas
-não alcança o banco. Confira as variáveis `POSTGRES_*` do `.env`.
+Se o /health responder 503, a API está no ar mas não acha o banco. Confira as variáveis POSTGRES_ do .env.
 
-Se o front mostrar "Ops, a cozinha não respondeu", confira se a API está rodando
-e se `CORS_ORIGINS` contém `http://localhost:4100`.
+Se o site mostrar "Ops, a cozinha não respondeu", veja se a API está rodando e se o CORS_ORIGINS tem http://localhost:4100.
 
----
 
-## 9. Backup e restauração
+Backup e restauração
+--------------------
 
-### Backup completo (estrutura e dados)
+Fazer backup de tudo (estrutura e dados):
 
-```bash
+```
 pg_dump -h localhost -U postgres -d db-bocatto -Fc -f bocatto_$(date +%F).dump
 ```
 
-- `-Fc` usa o formato "custom": é compactado e permite restaurar com o `pg_restore`.
-- O arquivo `.dump` contém **dados reais**, como e-mails e hashes de senha.
-  **Não coloque no Git.**
+O arquivo .dump tem dados de verdade (e-mails e hashes de senha), então não coloque no Git.
 
-### Restaurar em um banco novo
+Restaurar em um banco novo e vazio:
 
-```bash
-# 1. criar um banco vazio (como administrador)
+```
 sudo -u postgres psql -c 'CREATE DATABASE "db-bocatto" ENCODING '"'"'UTF8'"'"' TEMPLATE template0;'
-
-# 2. restaurar o backup nele
 pg_restore -h localhost -U postgres -d db-bocatto --no-owner --no-privileges bocatto_AAAA-MM-DD.dump
 ```
 
-> Restaure em um banco **vazio**. Restaurar em cima de um banco que já tem as
-> tabelas gera erros de "já existe". Para substituir um banco existente é preciso
-> apagá-lo antes, o que é irreversível: faça um backup dele primeiro.
+Restaurar em cima de um banco que já tem as tabelas dá erro de "já existe". Para substituir um banco, primeiro faça backup dele, porque apagar não tem volta.
 
-### Só a estrutura (sem dados)
+Só a estrutura, sem dados:
 
-```bash
+```
 pg_dump -h localhost -U postgres -d db-bocatto --schema-only --no-owner --no-privileges -f bocatto_schema.sql
 ```
 
----
 
-## 10. Recriar o banco pelo DataGrip (scripts SQL)
+Recriar o banco pelo DataGrip
+-----------------------------
 
-Dois scripts em `db-bocatto/sql/`, para rodar no DataGrip conectado ao banco **db-bocatto**:
+Na pasta db-bocatto/sql tem dois scripts:
 
-| Script | O que faz |
-|---|---|
-| `01_drop_bocatto.sql` | **Apaga todas as tabelas e todos os dados** do Bocatto. O banco `db-bocatto` continua existindo, vazio. |
-| `02_create_bocatto.sql` | Cria todas as tabelas (igual às migrations) e os dados de teste. |
+- 01_drop_bocatto.sql: apaga todas as tabelas e todos os dados do Bocatto (o banco continua existindo, só fica vazio)
+- 02_create_bocatto.sql: cria tudo de novo, igual às migrations, já com os dados de teste
 
-Dados criados pelo `02_create_bocatto.sql`:
-
-| Conta | Perfil | Senha |
-|---|---|---|
-| `admin@bocatto.com` | admin | `123456` |
-| `cliente@bocatto.com` | cliente (2 endereços e 3 pedidos de exemplo) | `123456` |
-
-Também cria 4 categorias e 10 produtos, todos com foto.
+O 02 cria as contas admin@bocatto.com e cliente@bocatto.com (senha 123456), os 2 endereços e os 3 pedidos do cliente, 4 categorias e 10 produtos com foto.
 
 Como rodar:
-1. No DataGrip, abra um console no data source do PostgreSQL com o banco **db-bocatto** selecionado.
-2. Abra `01_drop_bocatto.sql` e execute o script inteiro.
-3. Abra `02_create_bocatto.sql` e execute o script inteiro.
-4. Reinicie a API (`npm run dev`), se ela estiver rodando.
+
+- no DataGrip, abra um console na conexão do PostgreSQL com o banco db-bocatto selecionado
+- abra o 01_drop_bocatto.sql e execute o script inteiro
+- abra o 02_create_bocatto.sql e execute o script inteiro
+- se a API estiver rodando, reinicie
 
 Os dois scripts:
-- só rodam no `db-bocatto`. Conectados em qualquer outro banco, eles param na primeira linha sem mexer em nada;
-- rodam numa transação única: se algo falhar no meio, nada é aplicado;
-- já preenchem `SequelizeMeta` e `SequelizeData`. Por isso, `npm run db:migrate` e
-  `npm run db:seed` depois deles não fazem nada e não duplicam dados.
 
-> ⚠️ Toda migration nova precisa entrar também no `02_create_bocatto.sql`, na
-> estrutura e na lista do `SequelizeMeta`. Assim o script continua igual às migrations.
+- só rodam se estiverem conectados no db-bocatto (em outro banco, param na hora sem mexer em nada)
+- rodam numa transação, então se der erro no meio nada é aplicado
+- já marcam as migrations e os seeders como rodados, então o db:migrate e o db:seed depois não duplicam nada
+
+Toda migration nova precisa ser repetida no 02_create_bocatto.sql, na parte da estrutura e na lista do SequelizeMeta.

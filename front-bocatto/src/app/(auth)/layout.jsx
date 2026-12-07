@@ -14,7 +14,7 @@ export default function AuthLayout({ children }) {
       </header>
 
       <main className="flex flex-1 items-center justify-center py-12">
-        <div className="w-full max-w-[345px]">{children}</div>
+        <div className="w-full max-w-86.25">{children}</div>
       </main>
     </div>
   );

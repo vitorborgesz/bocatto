@@ -91,7 +91,7 @@ export default function FormProduto({ produto, categorias, categoriaInicial, aoS
             id="produto-categoria"
             value={dados.categoria_id}
             onChange={alterar('categoria_id')}
-            className={`${classeCampo} h-[38px] ${erros.categoria_id ? 'border-erro' : 'border-borda'}`}
+            className={`${classeCampo} h-9.5 ${erros.categoria_id ? 'border-erro' : 'border-borda'}`}
           >
             <option value="" disabled>
               Escolha...

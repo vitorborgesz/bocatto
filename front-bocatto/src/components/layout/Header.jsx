@@ -56,7 +56,7 @@ export default function Header() {
         <div className="flex items-center gap-2">
           <MenuUsuario />
           <Link href="/carrinho" aria-label={`Carrinho, ${quantidadeTotal} itens`} className={botaoRedondo}>
-            <IconeSacola className="h-[18px] w-[18px]" />
+            <IconeSacola className="h-4.5 w-4.5" />
             {quantidadeTotal > 0 && (
               <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-creme bg-marca px-1 text-[10px] font-bold text-white tabular-nums">
                 {quantidadeTotal > 99 ? '99+' : quantidadeTotal}
@@ -87,7 +87,7 @@ function MenuUsuario() {
   if (!usuario) {
     return (
       <Link href="/login" aria-label="Entrar" className={botaoRedondo}>
-        <IconeUsuario className="h-[18px] w-[18px]" />
+        <IconeUsuario className="h-4.5 w-4.5" />
       </Link>
     );
   }
@@ -104,7 +104,7 @@ function MenuUsuario() {
         onClick={() => setAberto((valor) => !valor)}
         className={botaoRedondo}
       >
-        <IconeUsuario className="h-[18px] w-[18px]" />
+        <IconeUsuario className="h-4.5 w-4.5" />
       </button>
 
       {aberto && (

@@ -53,7 +53,7 @@ function Esqueleto() {
       <div>
         {[0, 1].map((n) => (
           <div key={n} className="flex gap-5 border-b border-borda py-6 first:pt-0">
-            <div className="h-20 w-20 shrink-0 rounded-xl bg-borda sm:h-[90px] sm:w-[90px]" />
+            <div className="h-20 w-20 shrink-0 rounded-xl bg-borda sm:h-22.5 sm:w-22.5" />
             <div className="flex-1 space-y-3 pt-1">
               <div className="h-4 w-1/3 rounded bg-borda" />
               <div className="h-3 w-2/3 rounded bg-borda" />

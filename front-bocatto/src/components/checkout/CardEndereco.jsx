@@ -28,7 +28,7 @@ export default function CardEndereco({ endereco, selecionado, aoEscolher }) {
       >
         {selecionado && <span className="h-2 w-2 rounded-full bg-marca" />}
       </span>
-      <IconePin className="mt-0.5 h-[18px] w-[18px] shrink-0" />
+      <IconePin className="mt-0.5 h-4.5 w-4.5 shrink-0" />
 
       <span className="min-w-0">
         {/* Sem apelido, a rua vira o título. */}

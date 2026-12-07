@@ -91,7 +91,7 @@ function BotaoQuantidade({ rotulo, children, ...props }) {
 // Foto do produto, ou a inicial da categoria se não tiver foto (igual no cardápio).
 function Foto({ item }) {
   const [falhou, setFalhou] = useState(false);
-  const caixa = 'relative h-20 w-20 shrink-0 overflow-hidden rounded-xl sm:h-[90px] sm:w-[90px]';
+  const caixa = 'relative h-20 w-20 shrink-0 overflow-hidden rounded-xl sm:h-22.5 sm:w-22.5';
 
   if (item.imagem_url && !falhou) {
     return (

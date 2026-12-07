@@ -14,7 +14,7 @@ export default function CampoTexto({ rotulo, erro, className = '', ...props }) {
         id={id}
         aria-invalid={erro ? true : undefined}
         aria-describedby={erro ? idErro : undefined}
-        className={`h-[38px] w-full rounded-xl border bg-white px-3 text-sm transition-colors outline-none placeholder:text-suave/60 focus:border-marca focus:ring-3 focus:ring-marca/15 ${
+        className={`h-9.5 w-full rounded-xl border bg-white px-3 text-sm transition-colors outline-none placeholder:text-suave/60 focus:border-marca focus:ring-3 focus:ring-marca/15 ${
           erro ? 'border-erro' : 'border-borda'
         }`}
         {...props}

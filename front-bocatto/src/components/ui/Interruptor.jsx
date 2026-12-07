@@ -1,4 +1,4 @@
-// Botão liga/desliga (role="switch"), usado para disponível/indisponível.
+// Botão liga/desliga, usado no disponível/indisponível.
 export default function Interruptor({ ligado, aoAlternar, rotulo, disabled = false }) {
   return (
     <button

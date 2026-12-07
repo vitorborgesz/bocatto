@@ -4,7 +4,7 @@ import { Bricolage_Grotesque, Inter } from 'next/font/google';
 
 import Providers from '@/components/Providers';
 
-// Títulos (personalidade) e texto/UI. Viram variáveis CSS usadas no globals.css.
+// Fonte dos títulos e fonte do texto. Viram variáveis CSS no globals.css.
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage' });
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 

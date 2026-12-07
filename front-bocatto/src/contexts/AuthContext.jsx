@@ -7,7 +7,7 @@ import { CHAVES, salvarLocal, useArmazenamentoLocal } from '@/utils/armazenament
 
 const AuthContext = createContext(null);
 
-// Sessão do usuário ({ token, usuario }), guardada no localStorage.
+// Sessão do usuário ({ token, usuario }) salva no localStorage.
 export function AuthProvider({ children }) {
   const sessao = useArmazenamentoLocal(CHAVES.sessao);
 
@@ -22,7 +22,7 @@ export function AuthProvider({ children }) {
   const valor = useMemo(
     () => ({
       usuario: sessao?.usuario ?? null,
-      // true só no primeiro render (servidor/hidratação), antes de ler o localStorage.
+      // Fica true só no primeiro render, antes de ler o localStorage.
       carregando: sessao === undefined,
       login,
       logout,

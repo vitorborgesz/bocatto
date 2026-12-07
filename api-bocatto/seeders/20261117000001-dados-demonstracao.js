@@ -1,8 +1,8 @@
 'use strict';
 
-// Dados de demonstração: 1 admin, 1 cliente com endereço, 4 categorias e o cardápio.
-// As duas contas usam a senha SEED_SENHA do api-bocatto/.env (padrão de desenvolvimento: 123456).
-// Rodar: npm run db:seed   |   Desfazer: npm run db:seed:undo
+// Dados de teste: 1 admin, 1 cliente com endereço, 4 categorias e o cardápio.
+// A senha das duas contas vem do SEED_SENHA no .env (em dev é 123456).
+// Rodar: npm run db:seed | Desfazer: npm run db:seed:undo
 
 const bcrypt = require('bcryptjs');
 
@@ -21,27 +21,25 @@ const ENDERECO_CLIENTE = {
   cep: '89801000',
 };
 
-// Fotos: arquivos em front-bocatto/public/images/produtos (servidos pelo front).
+// As fotos ficam em front-bocatto/public/images/produtos.
 const CARDAPIO = {
   'Hambúrgueres': [
     { nome: 'Bocatto Clássico', descricao: 'Blend 180 g, queijo prato, alface, tomate e molho da casa.', preco: 32.0, imagem_url: '/images/produtos/bocatto-classico.jpeg' },
     { nome: 'Bocatto Bacon', descricao: 'Blend 180 g, cheddar e bacon crocante.', preco: 36.0, imagem_url: '/images/produtos/bocatto-bacon.jpg' },
-    { nome: 'Bocatto Veggie', descricao: 'Hambúrguer de grão-de-bico, rúcula e tomate seco.', preco: 34.0, imagem_url: '/images/produtos/bocatto-veggie.webp' },
+    { nome: 'Bocatto Duplo', descricao: 'Dois blends de 150 g, cheddar em dobro, cebola caramelizada e molho da casa.', preco: 42.0, imagem_url: '/images/produtos/bocatto-duplo.jpg' },
   ],
   Pizzas: [
-    { nome: 'Pizza Margherita', descricao: 'Molho de tomate, muçarela e manjericão.', preco: 49.9 },
-    { nome: 'Pizza Calabresa', descricao: 'Calabresa artesanal e cebola roxa.', preco: 52.9 },
-    { nome: 'Pizza Quatro Queijos', descricao: 'Muçarela, provolone, parmesão e gorgonzola.', preco: 56.9 },
+    { nome: 'Pizza Margherita', descricao: 'Molho de tomate, muçarela e manjericão.', preco: 49.9, imagem_url: '/images/produtos/pizza-marguerita.jpg' },
+    { nome: 'Pizza Calabresa', descricao: 'Calabresa artesanal e cebola roxa.', preco: 52.9, imagem_url: '/images/produtos/pizza-calabresa.jpg' },
   ],
   Bebidas: [
-    { nome: 'Refrigerante lata', descricao: '350 ml.', preco: 6.5 },
-    { nome: 'Suco natural', descricao: 'Laranja ou limão, 500 ml.', preco: 9.9 },
-    { nome: 'Água mineral', descricao: '500 ml, com ou sem gás.', preco: 4.5 },
+    { nome: 'Refrigerante lata', descricao: '350 ml.', preco: 6.5, imagem_url: '/images/produtos/referigerante-lata.webp' },
+    { nome: 'Suco natural', descricao: 'Laranja ou limão, 500 ml.', preco: 9.9, imagem_url: '/images/produtos/suco-natural.jpg' },
+    { nome: 'Água mineral', descricao: '500 ml, com ou sem gás.', preco: 4.5, imagem_url: '/images/produtos/agua-mineral.jpg' },
   ],
   Sobremesas: [
-    { nome: 'Brownie com sorvete', descricao: 'Brownie de chocolate meio amargo e sorvete de creme.', preco: 18.0 },
-    { nome: 'Pudim', descricao: 'Pudim de leite condensado com calda de caramelo.', preco: 12.0 },
-    { nome: 'Petit gâteau', descricao: 'Bolinho de chocolate com recheio cremoso.', preco: 22.0 },
+    { nome: 'Brownie com sorvete', descricao: 'Brownie de chocolate meio amargo e sorvete de creme.', preco: 18.0, imagem_url: '/images/produtos/brownie-sorvete.jpg' },
+    { nome: 'Petit gâteau', descricao: 'Bolinho de chocolate com recheio cremoso.', preco: 22.0, imagem_url: '/images/produtos/petit-gateau.jpg' },
   ],
 };
 
@@ -84,8 +82,8 @@ module.exports = {
     });
   },
 
-  // Remove só os dados criados acima (na ordem inversa das FKs).
-  // Pedidos das contas de demonstração saem junto (os itens caem em cascata).
+  // Apaga só o que foi criado aqui, na ordem certa por causa das FKs.
+  // Os pedidos dessas contas saem junto (e os itens vão em cascata).
   async down(queryInterface) {
     await queryInterface.sequelize.transaction(async (transaction) => {
       const opcoes = { replacements: { emails: EMAILS, categorias: CATEGORIAS }, transaction };
@@ -93,7 +91,7 @@ module.exports = {
         'DELETE FROM pedidos WHERE usuario_id IN (SELECT id FROM usuarios WHERE email IN (:emails))',
         opcoes,
       );
-      // Endereços caem em cascata junto com os usuários.
+      // Os endereços saem junto com os usuários (cascata).
       await queryInterface.sequelize.query('DELETE FROM usuarios WHERE email IN (:emails)', opcoes);
       await queryInterface.sequelize.query(
         'DELETE FROM produtos WHERE categoria_id IN (SELECT id FROM categorias WHERE nome IN (:categorias))',

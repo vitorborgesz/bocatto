@@ -1,6 +1,6 @@
 import { DataTypes } from 'sequelize';
 
-// Seção do cardápio (Hambúrgueres, Pizzas, Bebidas...).
+// Ex.: Hambúrgueres, Pizzas, Bebidas...
 export default (sequelize) =>
   sequelize.define(
     'Categoria',

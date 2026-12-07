@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { mensagemDeErro } from '@/services/api';
 import { excluirProduto } from '@/services/cardapioService';
 
-// Conteúdo do Modal "Excluir produto": explica o que acontece e pede confirmação.
+// Conteúdo da janela de excluir produto.
 export default function ConfirmarExclusao({ produto, aoExcluir, aoCancelar }) {
   const [excluindo, setExcluindo] = useState(false);
   const [erro, setErro] = useState(null);

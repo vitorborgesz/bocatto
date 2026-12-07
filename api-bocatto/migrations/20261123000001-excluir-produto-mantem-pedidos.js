@@ -1,10 +1,9 @@
 'use strict';
 
-// Permite excluir um produto que já foi vendido.
-// Antes: pedido_itens.produto_id era obrigatório e ON DELETE RESTRICT (o banco recusava a exclusão).
-// Agora: ON DELETE SET NULL. O item do pedido continua com nome_produto e preco_unitario
-// (cópias feitas na compra), então o histórico não muda; só perde a ligação com o produto.
-// Não altera nem apaga nenhum dado: muda só a regra da coluna.
+// Deixa excluir produto que já foi vendido.
+// Antes a FK era RESTRICT e o banco não deixava. Agora é SET NULL: o item do pedido
+// continua com o nome e o preço copiados, só perde a ligação com o produto.
+// Não mexe em nenhum dado, só muda a regra da coluna.
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
@@ -18,7 +17,7 @@ module.exports = {
     );
   },
 
-  // Só volta se nenhum item estiver sem produto (itens de produtos já excluídos impedem o NOT NULL).
+  // Só dá para desfazer se nenhum item estiver com produto_id null.
   async down(queryInterface) {
     await queryInterface.sequelize.query(
       `ALTER TABLE pedido_itens

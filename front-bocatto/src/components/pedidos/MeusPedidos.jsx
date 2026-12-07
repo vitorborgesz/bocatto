@@ -10,7 +10,7 @@ import Mordida from '@/components/ui/Mordida';
 import { mensagemDeErro } from '@/services/api';
 import { listarMeusPedidos } from '@/services/pedidoService';
 
-// Enquanto houver pedido a caminho, a lista é atualizada sozinha neste intervalo.
+// Enquanto tiver pedido a caminho, a lista atualiza sozinha nesse intervalo.
 const ATUALIZAR_A_CADA_MS = 20_000;
 
 export default function MeusPedidos() {
@@ -35,12 +35,12 @@ export default function MeusPedidos() {
   }, [buscar, tentativa]);
 
   const pedidos = dados.status === 'pronto' ? dados.pedidos : [];
-  // Todos os pedidos ainda não concluídos ganham o card com as etapas; o resto vai para o histórico.
+  // Pedidos não concluídos aparecem com as etapas; o resto vai para o histórico.
   const emAndamento = pedidos.filter((p) => EM_ANDAMENTO.includes(p.status));
   const historico = pedidos.filter((p) => !EM_ANDAMENTO.includes(p.status));
   const temPedidoACaminho = emAndamento.length > 0;
 
-  // Atualização em segundo plano: só troca a tela se a busca der certo.
+  // Atualiza por trás e só troca a tela se a busca der certo.
   useEffect(() => {
     if (!temPedidoACaminho) return undefined;
     const timer = setInterval(() => {

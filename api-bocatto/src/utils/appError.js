@@ -1,6 +1,6 @@
-// Erro "esperado" da aplicação, com o status HTTP que deve ser devolvido.
-// Lance em qualquer camada: throw new AppError(404, 'Produto não encontrado').
-// O tratarErros (middlewares/erroMiddleware.js) transforma em resposta JSON.
+// Erro "esperado" da aplicação, já com o status HTTP.
+// Ex.: throw new AppError(404, 'Produto não encontrado')
+// O tratarErros (erroMiddleware.js) transforma em resposta JSON.
 export class AppError extends Error {
   constructor(status, message) {
     super(message);

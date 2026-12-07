@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const enderecoSchema = z.object({
-  // Texto vazio vira null (endereço sem apelido).
+  // Se vier vazio vira null (sem apelido).
   apelido: z
     .string()
     .trim()
@@ -13,7 +13,7 @@ export const enderecoSchema = z.object({
   complemento: z.string().trim().max(100).nullish(),
   bairro: z.string().trim().min(2, 'Informe o bairro').max(100),
   cidade: z.string().trim().min(2, 'Informe a cidade').max(100),
-  // Aceita "89800-000" ou "89800000"; guarda só os dígitos.
+  // Aceita "89800-000" ou "89800000" e salva só os números.
   cep: z
     .string()
     .trim()
@@ -21,5 +21,5 @@ export const enderecoSchema = z.object({
     .transform((cep) => cep.replace('-', '')),
 });
 
-// Na edição, todos os campos são opcionais.
+// Na edição todos os campos são opcionais.
 export const enderecoAtualizacaoSchema = enderecoSchema.partial();

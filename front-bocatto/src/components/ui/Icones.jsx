@@ -1,4 +1,4 @@
-// Ícones de traço fino (estilo Lucide), desenhados inline para não depender de pacote.
+// Ícones em SVG feitos aqui mesmo, para não precisar instalar pacote.
 function Icone({ children, className = 'h-5 w-5' }) {
   return (
     <svg

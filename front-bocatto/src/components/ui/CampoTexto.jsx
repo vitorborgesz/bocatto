@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-// Campo de formulário com rótulo e mensagem de erro logo abaixo.
+// Campo de formulário com rótulo e a mensagem de erro embaixo.
 export default function CampoTexto({ rotulo, erro, className = '', ...props }) {
   const id = useId();
   const idErro = `${id}-erro`;

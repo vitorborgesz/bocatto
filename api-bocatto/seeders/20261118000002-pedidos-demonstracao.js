@@ -1,9 +1,9 @@
 'use strict';
 
-// Pedidos de exemplo para a conta cliente@bocatto.com (criada no seeder anterior):
-// um segundo endereço ("Trabalho") e três pedidos (entregue, cancelado e um em preparo),
-// para a tela "Meus pedidos" já ter conteúdo.
-// Rodar: npm run db:seed   |   Desfazer só este: npx sequelize-cli db:seed:undo --seed 20261118000002-pedidos-demonstracao.js
+// Pedidos de exemplo para o cliente@bocatto.com (o seeder anterior tem que rodar antes):
+// um endereço "Trabalho" e três pedidos (entregue, cancelado e em preparo),
+// só para a tela "Meus pedidos" não ficar vazia.
+// Desfazer só este: npx sequelize-cli db:seed:undo --seed 20261118000002-pedidos-demonstracao.js
 
 const EMAIL = 'cliente@bocatto.com';
 
@@ -17,7 +17,7 @@ const ENDERECO = {
   cep: '89801001',
 };
 
-// Do mais antigo para o mais recente. "minutosAtras" define a data do pedido.
+// Do mais antigo para o mais novo. minutosAtras define a data do pedido.
 const PEDIDOS = [
   {
     status: 'entregue',
@@ -36,7 +36,7 @@ const PEDIDOS = [
   },
 ];
 
-// Contas em centavos (inteiros), como no pedidoService.
+// Contas em centavos, igual no pedidoService.
 const centavos = (valor) => Math.round(Number(valor) * 100);
 const reais = (c) => (c / 100).toFixed(2);
 
@@ -56,7 +56,7 @@ module.exports = {
 
       await queryInterface.bulkInsert('enderecos', [{ ...ENDERECO, usuario_id: cliente.id }], { transaction });
 
-      // Nome e preço vêm do banco (cardápio criado pelo seeder de demonstração).
+      // Pega nome e preço do banco (do cardápio criado no outro seeder).
       const nomes = [...new Set(PEDIDOS.flatMap((p) => p.itens.map(([nome]) => nome)))];
       const [produtos] = await queryInterface.sequelize.query(
         'SELECT id, nome, preco FROM produtos WHERE nome IN (:nomes)',
@@ -105,7 +105,7 @@ module.exports = {
     });
   },
 
-  // Remove os pedidos da conta e o endereço "Trabalho" (os itens caem em cascata).
+  // Apaga os pedidos dessa conta e o endereço "Trabalho" (os itens vão junto).
   async down(queryInterface) {
     await queryInterface.sequelize.transaction(async (transaction) => {
       const opcoes = { replacements: { email: EMAIL, apelido: ENDERECO.apelido }, transaction };

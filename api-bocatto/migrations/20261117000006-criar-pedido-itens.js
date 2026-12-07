@@ -5,8 +5,8 @@ module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('pedido_itens', {
       id: { type: Sequelize.INTEGER, primaryKey: true, autoIncrement: true },
-      // Apagar um pedido apaga seus itens; apagar um produto já vendido é recusado.
-      // (Mudou na migration 20261123000001: excluir o produto deixa produto_id null.)
+      // Se apagar o pedido, os itens vão junto. Apagar produto já vendido era bloqueado
+      // (a migration 20261123000001 mudou isso para deixar produto_id null).
       pedido_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
@@ -19,8 +19,7 @@ module.exports = {
         references: { model: 'produtos', key: 'id' },
         onDelete: 'RESTRICT',
       },
-      // Nome e preço do produto NO MOMENTO da compra: o histórico não muda
-      // se o produto for renomeado ou tiver o preço alterado depois.
+      // Nome e preço de quando foi comprado, para o histórico não mudar se o produto mudar depois.
       nome_produto: { type: Sequelize.STRING(120), allowNull: false },
       preco_unitario: { type: Sequelize.DECIMAL(10, 2), allowNull: false },
       quantidade: { type: Sequelize.INTEGER, allowNull: false },

@@ -10,13 +10,13 @@ import { atualizarProduto, criarProduto } from '@/services/cardapioService';
 const classeCampo =
   'w-full rounded-xl border bg-white px-3 text-sm transition-colors outline-none placeholder:text-suave/60 focus:border-marca focus:ring-3 focus:ring-marca/15';
 
-// "12,90" ou "12.90" → 12.9. Devolve NaN se não for número.
+// "12,90" vira 12.9. Se não for número, dá NaN.
 const lerPreco = (texto) => Number(texto.trim().replace(/\./g, '').replace(',', '.') || NaN);
 
-// Aceita "12,90" e também "12.90" (quando não há vírgula, o ponto é o decimal).
+// Aceita "12,90" e "12.90" (sem vírgula, o ponto é o decimal).
 const paraNumero = (texto) => (texto.includes(',') ? lerPreco(texto) : Number(texto.trim() || NaN));
 
-// Link externo (https://...) ou foto do próprio site, em public/ ("/images/produtos/x.jpg").
+// Link de fora (https://...) ou foto da pasta public ("/images/produtos/x.jpg").
 function fotoValida(texto) {
   if (texto.startsWith('/')) return /^\/(?!\/)(?!.*\.\.)[\w\-./]+$/.test(texto);
   try {
@@ -36,7 +36,7 @@ function validar(dados) {
   return erros;
 }
 
-// Cadastro e edição de produto (dentro do Modal). produto = null → novo.
+// Formulário de cadastrar e editar produto. Se produto for null, é um novo.
 export default function FormProduto({ produto, categorias, categoriaInicial, aoSalvar, aoCancelar }) {
   const [dados, setDados] = useState({
     nome: produto?.nome ?? '',

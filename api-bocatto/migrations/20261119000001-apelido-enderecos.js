@@ -1,7 +1,7 @@
 'use strict';
 
-// Apelido opcional do endereço ("Casa", "Trabalho"), mostrado no checkout.
-// Coluna nova e opcional: os endereços que já existem ficam com apelido NULL.
+// Coluna opcional de apelido ("Casa", "Trabalho") que aparece no checkout.
+// Os endereços que já existiam ficam com apelido NULL.
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {

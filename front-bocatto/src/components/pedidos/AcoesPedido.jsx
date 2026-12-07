@@ -10,8 +10,8 @@ const link = 'text-xs font-medium underline underline-offset-2 hover:text-marca 
 const botao =
   'inline-flex h-9 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors disabled:opacity-60';
 
-// Cancelamento do pedido pelo cliente. A API só permite enquanto está "pendente";
-// depois disso, mostra por que não dá mais para cancelar.
+// Botão de cancelar pedido. A API só deixa enquanto está "pendente",
+// depois disso mostra o motivo de não dar mais.
 export function CancelarPedido({ pedido, aoCancelar }) {
   const [confirmando, setConfirmando] = useState(false);
   const [enviando, setEnviando] = useState(false);

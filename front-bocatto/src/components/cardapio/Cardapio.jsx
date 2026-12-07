@@ -15,24 +15,23 @@ import { mensagemDeErro } from '@/services/api';
 import { listarCategorias, listarProdutos, listarTodosProdutos } from '@/services/cardapioService';
 import { formatarMoeda } from '@/utils/formatadores';
 
-// Cardápio (tela inicial e /cardapio): chips de categoria + produtos. Mesma página para todos.
-// Cliente: só os produtos disponíveis.
-// Admin: todos os produtos e categorias, mais a gestão do cardápio nesta mesma tela
-// (novo produto, editar, excluir, disponível e categorias). A API confere o perfil em cada ação.
+// Cardápio (tela inicial e /cardapio), a mesma página para todo mundo.
+// Cliente vê só os produtos disponíveis. Admin vê todos e também gerencia
+// o cardápio aqui mesmo. A API confere o perfil em cada ação.
 export default function Cardapio() {
   const { usuario } = useAuth();
   const ehAdmin = usuario?.perfil === 'admin';
   const [dados, setDados] = useState({ status: 'carregando' });
   const [tentativa, setTentativa] = useState(0);
   const [categoriaEscolhida, setCategoriaEscolhida] = useState(null);
-  // Gestão (só admin): undefined = fechado; null = novo produto; objeto = edição.
+  // Só admin: undefined = fechado, null = novo produto, objeto = editando.
   const [editando, setEditando] = useState(undefined);
   const [excluindo, setExcluindo] = useState(null);
   const [categoriasAbertas, setCategoriasAbertas] = useState(false);
 
   useEffect(() => {
     let ativo = true;
-    // GET /produtos/todos é só para admin: a API recusa (403) se um cliente tentar.
+    // O /produtos/todos é só para admin (a API dá 403 para cliente).
     Promise.all([listarCategorias(), ehAdmin ? listarTodosProdutos() : listarProdutos()])
       .then(([categorias, produtos]) => ativo && setDados({ status: 'pronto', categorias, produtos }))
       .catch((erro) => {
@@ -45,13 +44,13 @@ export default function Cardapio() {
 
   const categorias = dados.categorias ?? [];
   const produtos = dados.produtos ?? [];
-  // Cliente: só categorias com produto. Admin: todas (para poder preencher uma categoria vazia).
+  // Cliente vê só categorias com produto. Admin vê todas, até as vazias.
   const categoriasVisiveis = ehAdmin ? categorias : categorias.filter((c) => produtos.some((p) => p.categoria_id === c.id));
   const contagem = Object.fromEntries(
     categorias.map((c) => [c.id, produtos.filter((p) => p.categoria_id === c.id).length]),
   );
 
-  // Produto criado ou editado. A API devolve sem a categoria: completa com a da lista.
+  // Produto criado ou editado. A API devolve sem a categoria, então completa com a da lista.
   const salvarProduto = (salvo) => {
     setDados((atual) => {
       const categoria = atual.categorias.find((c) => c.id === salvo.categoria_id);
@@ -68,7 +67,7 @@ export default function Cardapio() {
     setExcluindo(null);
   };
 
-  // Categoria criada, renomeada ou excluída: atualiza também o nome mostrado nos produtos.
+  // Quando mexe nas categorias, atualiza também o nome que aparece nos produtos.
   const mudarCategorias = (lista) =>
     setDados((atual) => ({
       ...atual,
@@ -178,14 +177,14 @@ export default function Cardapio() {
   );
 }
 
-// categoriaId null = "Todos": o cardápio inteiro, separado por categoria.
+// categoriaId null é o "Todos": mostra tudo separado por categoria.
 function ListaPorCategoria({ categorias, produtos, categoriaId, aoEscolher, gestao }) {
   const escolhida = categorias.find((c) => c.id === categoriaId) ?? null;
   const grupos = (escolhida ? [escolhida] : categorias).map((categoria) => ({
     categoria,
     itens: produtos.filter((p) => p.categoria_id === categoria.id),
   }));
-  // A "mordida" aparece uma vez só: no primeiro card sem foto.
+  // A mordida aparece só uma vez, no primeiro card sem foto.
   const primeiroSemFoto = grupos.flatMap((g) => g.itens).find((p) => !p.imagem_url)?.id;
 
   return (
@@ -216,7 +215,7 @@ function ListaPorCategoria({ categorias, produtos, categoriaId, aoEscolher, gest
 
       {grupos.map(({ categoria, itens }) => (
         <section key={categoria.id} aria-label={categoria.nome}>
-          {/* Com "Todos", cada categoria ganha um título; com uma só, os chips já dizem qual é. */}
+          {/* No "Todos" cada categoria tem título; com uma só, o chip já mostra qual é. */}
           {!escolhida && (
             <h2 className="mt-10 flex items-baseline gap-2 font-display text-2xl font-bold tracking-tight">
               {categoria.nome}
@@ -243,7 +242,7 @@ function ListaPorCategoria({ categorias, produtos, categoriaId, aoEscolher, gest
   );
 }
 
-// No celular, atalho fixo para o carrinho quando há itens.
+// No celular, atalho fixo para o carrinho quando tem item.
 function BarraCarrinho() {
   const { quantidadeTotal, subtotal } = useCart();
   if (quantidadeTotal === 0) return null;

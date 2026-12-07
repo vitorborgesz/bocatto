@@ -10,8 +10,8 @@ const classeInput =
   'h-9 min-w-0 flex-1 rounded-xl border border-borda bg-white px-3 text-sm outline-none placeholder:text-suave/60 focus:border-marca focus:ring-3 focus:ring-marca/15';
 const link = 'text-xs font-medium underline underline-offset-2 hover:text-marca disabled:opacity-40 disabled:no-underline';
 
-// Conteúdo da janela "Categorias" do cardápio (só admin): lista, cria, renomeia e exclui.
-// aoMudar(lista) recebe a lista nova de categorias.
+// Conteúdo da janela "Editar categorias": lista, cria, renomeia e exclui.
+// aoMudar(lista) recebe a lista nova.
 export default function PainelCategorias({ categorias, contagem, aoMudar }) {
   const [nova, setNova] = useState('');
   const [editando, setEditando] = useState(null); // { id, nome }

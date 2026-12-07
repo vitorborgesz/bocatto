@@ -8,7 +8,7 @@ import { mensagemDeErro } from '@/services/api';
 
 const VAZIO = { apelido: '', cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '' };
 
-// Mostra o CEP como "00000-000" enquanto digita.
+// Formata o CEP como "00000-000" enquanto digita.
 const mascararCep = (valor) =>
   valor
     .replace(/\D/g, '')
@@ -25,7 +25,7 @@ function validar(dados) {
   return erros;
 }
 
-// Cadastro de endereço dentro do checkout. Chama aoSalvar(endereco) com o endereço criado.
+// Formulário de endereço do checkout. Chama aoSalvar(endereco) com o endereço criado.
 export default function FormEndereco({ aoSalvar, aoCancelar }) {
   const [dados, setDados] = useState(VAZIO);
   const [erros, setErros] = useState({});
@@ -53,7 +53,7 @@ export default function FormEndereco({ aoSalvar, aoCancelar }) {
       });
       aoSalvar(endereco);
     } catch (erro) {
-      // Erros de validação da API vêm por campo: { detalhes: [{ campo, mensagem }] }.
+      // A API manda os erros de validação por campo: { detalhes: [{ campo, mensagem }] }.
       const porCampo = Object.fromEntries(
         (erro.response?.data?.detalhes ?? []).map(({ campo: nome, mensagem }) => [nome, mensagem]),
       );

@@ -12,8 +12,8 @@ module.exports = {
         onDelete: 'RESTRICT',
       },
       status: { type: Sequelize.STRING(30), allowNull: false, defaultValue: 'pendente' },
-      // Cópia do endereço no momento da compra (sem FK para enderecos):
-      // editar ou excluir o endereço depois não muda o histórico do pedido.
+      // Copia o endereço para o pedido (sem FK). Se o cliente mudar ou apagar o
+      // endereço depois, o pedido antigo continua igual.
       endereco_rua: { type: Sequelize.STRING(150), allowNull: false },
       endereco_numero: { type: Sequelize.STRING(20), allowNull: false },
       endereco_complemento: { type: Sequelize.STRING(100) },
@@ -37,7 +37,7 @@ module.exports = {
         )
     `);
 
-    // "Meus pedidos" (cliente) e filtro por status (admin).
+    // Índices para buscar os pedidos de um cliente e para filtrar por status.
     await queryInterface.addIndex('pedidos', ['usuario_id'], { name: 'ix_pedidos_usuario' });
     await queryInterface.addIndex('pedidos', ['status'], { name: 'ix_pedidos_status' });
   },

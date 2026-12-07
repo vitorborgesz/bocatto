@@ -2,7 +2,6 @@ import Link from 'next/link';
 
 import Mordida from '@/components/ui/Mordida';
 
-// Página 404, para qualquer endereço que não existe.
 export default function NaoEncontrada() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-4 py-24 text-center">

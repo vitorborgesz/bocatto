@@ -1,12 +1,12 @@
 import api from './api';
 
-// Categorias na ordem de cadastro (a API devolve em ordem alfabética).
+// Ordena pela ordem de cadastro (a API manda em ordem alfabética).
 export async function listarCategorias() {
   const { data } = await api.get('/categorias');
   return [...data].sort((a, b) => a.id - b.id);
 }
 
-// Só produtos ativos, já com { categoria: { id, nome } }.
+// Só os produtos ativos, já com { categoria: { id, nome } }.
 export async function listarProdutos() {
   const { data } = await api.get('/produtos');
   return data;
@@ -14,7 +14,7 @@ export async function listarProdutos() {
 
 // --- Admin ---
 
-// Todos os produtos, inclusive os indisponíveis.
+// Todos os produtos, até os indisponíveis.
 export async function listarTodosProdutos() {
   const { data } = await api.get('/produtos/todos');
   return data;
@@ -32,7 +32,7 @@ export async function atualizarProduto(id, campos) {
   return data;
 }
 
-// Exclui de vez. Pedidos antigos continuam com o nome e o preço do item.
+// Apaga de vez. Os pedidos antigos continuam com nome e preço do item.
 export async function excluirProduto(id) {
   await api.delete(`/produtos/${id}`);
 }
@@ -47,7 +47,7 @@ export async function renomearCategoria(id, nome) {
   return data;
 }
 
-// A API recusa (409) se a categoria ainda tiver produtos.
+// A API dá 409 se a categoria ainda tiver produto.
 export async function excluirCategoria(id) {
   await api.delete(`/categorias/${id}`);
 }

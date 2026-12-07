@@ -1,21 +1,15 @@
--- =============================================================================
--- Bocatto - 02_create_bocatto.sql
--- Cria todas as tabelas do Bocatto no banco db-bocatto, já com os dados de teste:
+-- 02_create_bocatto.sql
+-- Cria todas as tabelas no db-bocatto já com os dados de teste:
 --   admin@bocatto.com   (admin)   senha 123456
---   cliente@bocatto.com (cliente) senha 123456, 2 endereços e 3 pedidos de exemplo
---   4 categorias e 12 produtos no cardápio (hambúrgueres com foto)
---
--- Rode com o banco VAZIO (depois do 01_drop_bocatto.sql).
--- No DataGrip: conecte no banco db-bocatto e execute o script inteiro.
---
--- A estrutura é a mesma das migrations do Sequelize (api-bocatto/migrations).
--- As tabelas SequelizeMeta/SequelizeData já saem preenchidas: assim
--- "npm run db:migrate" e "npm run db:seed" sabem que está tudo aplicado e não duplicam nada.
--- =============================================================================
+--   cliente@bocatto.com (cliente) senha 123456, 2 endereços e 3 pedidos
+--   4 categorias e 10 produtos, todos com foto
+-- Tem que rodar com o banco vazio (depois do 01_drop_bocatto.sql).
+-- A estrutura é igual à das migrations. As tabelas SequelizeMeta e SequelizeData
+-- já saem preenchidas, então db:migrate e db:seed não duplicam nada depois.
 
 BEGIN;
 
--- Trava de segurança: só roda conectado no db-bocatto.
+-- Trava: só roda se estiver conectado no db-bocatto.
 DO $$
 BEGIN
   IF current_database() <> 'db-bocatto' THEN
@@ -25,11 +19,9 @@ END
 $$;
 
 
--- -----------------------------------------------------------------------------
--- Estrutura
--- -----------------------------------------------------------------------------
+-- ===== Estrutura =====
 
--- Controle do sequelize-cli: migrations e seeders já aplicados.
+-- Tabelas do sequelize-cli que guardam o que já foi aplicado.
 CREATE TABLE "SequelizeMeta" (
   name VARCHAR(255) PRIMARY KEY
 );
@@ -41,8 +33,8 @@ CREATE TABLE "SequelizeData" (
 CREATE TABLE usuarios (
   id            SERIAL PRIMARY KEY,
   nome          VARCHAR(120) NOT NULL,
-  email         VARCHAR(254) NOT NULL UNIQUE,         -- a API guarda sempre em minúsculas
-  senha_hash    VARCHAR(255) NOT NULL,                -- bcrypt, nunca a senha
+  email         VARCHAR(254) NOT NULL UNIQUE,         -- a API sempre salva em minúsculas
+  senha_hash    VARCHAR(255) NOT NULL,                -- hash do bcrypt, nunca a senha
   perfil        VARCHAR(20)  NOT NULL DEFAULT 'cliente',
   ativo         BOOLEAN      NOT NULL DEFAULT TRUE,
   criado_em     TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -71,7 +63,7 @@ CREATE TABLE produtos (
 );
 CREATE INDEX ix_produtos_categoria ON produtos (categoria_id);
 
--- Endereços salvos do cliente (o pedido guarda uma cópia, não uma referência).
+-- Endereços do cliente (o pedido guarda uma cópia, não uma referência).
 CREATE TABLE enderecos (
   id            SERIAL PRIMARY KEY,
   usuario_id    INTEGER NOT NULL REFERENCES usuarios (id) ON DELETE CASCADE,
@@ -80,7 +72,7 @@ CREATE TABLE enderecos (
   complemento   VARCHAR(100),
   bairro        VARCHAR(100) NOT NULL,
   cidade        VARCHAR(100) NOT NULL,
-  cep           VARCHAR(8)   NOT NULL,                -- só os 8 dígitos
+  cep           VARCHAR(8)   NOT NULL,                -- só os 8 números
   criado_em     TIMESTAMPTZ  NOT NULL DEFAULT now(),
   atualizado_em TIMESTAMPTZ  NOT NULL DEFAULT now(),
   apelido       VARCHAR(40)                           -- "Casa", "Trabalho"... (opcional)
@@ -91,7 +83,7 @@ CREATE TABLE pedidos (
   id                   SERIAL PRIMARY KEY,
   usuario_id           INTEGER NOT NULL REFERENCES usuarios (id) ON DELETE RESTRICT,
   status               VARCHAR(30)   NOT NULL DEFAULT 'pendente',
-  -- Cópia do endereço no momento do pedido.
+  -- Cópia do endereço na hora do pedido.
   endereco_rua         VARCHAR(150)  NOT NULL,
   endereco_numero      VARCHAR(20)   NOT NULL,
   endereco_complemento VARCHAR(100),
@@ -111,8 +103,8 @@ CREATE TABLE pedidos (
 CREATE INDEX ix_pedidos_usuario ON pedidos (usuario_id);
 CREATE INDEX ix_pedidos_status  ON pedidos (status);
 
--- Itens com nome e preço copiados do produto no momento do pedido.
--- Se o produto for excluído, produto_id vira NULL e o item continua no histórico.
+-- Itens do pedido, com nome e preço copiados na hora da compra.
+-- Se o produto for excluído, o produto_id vira NULL e o item continua no histórico.
 CREATE TABLE pedido_itens (
   id             SERIAL PRIMARY KEY,
   pedido_id      INTEGER NOT NULL REFERENCES pedidos (id)  ON DELETE CASCADE,
@@ -127,11 +119,9 @@ CREATE TABLE pedido_itens (
 CREATE INDEX ix_pedido_itens_produto ON pedido_itens (produto_id);
 
 
--- -----------------------------------------------------------------------------
--- Dados de teste
--- -----------------------------------------------------------------------------
+-- ===== Dados de teste =====
 
--- Senha das duas contas: 123456 (hash bcrypt gerado pela API).
+-- Senha das duas contas: 123456 (hash gerado com o bcrypt).
 INSERT INTO usuarios (nome, email, senha_hash, perfil) VALUES
   ('Equipe Bocatto',       'admin@bocatto.com',   '$2b$10$H8NKTqGJW.og2JB1W1Ir6eYNxw9URtgT01iUMqhnUnZeGVZ5lAU/W', 'admin'),
   ('Cliente Demonstração', 'cliente@bocatto.com', '$2b$10$H8NKTqGJW.og2JB1W1Ir6eYNxw9URtgT01iUMqhnUnZeGVZ5lAU/W', 'cliente');
@@ -156,32 +146,37 @@ SELECT c.id, p.nome, p.descricao, p.preco
 FROM (VALUES
   ('Hambúrgueres', 'Bocatto Clássico',     'Blend 180 g, queijo prato, alface, tomate e molho da casa.', 32.00),
   ('Hambúrgueres', 'Bocatto Bacon',        'Blend 180 g, cheddar e bacon crocante.',                     36.00),
-  ('Hambúrgueres', 'Bocatto Veggie',       'Hambúrguer de grão-de-bico, rúcula e tomate seco.',          34.00),
+  ('Hambúrgueres', 'Bocatto Duplo',        'Dois blends de 150 g, cheddar em dobro, cebola caramelizada e molho da casa.', 42.00),
   ('Pizzas',       'Pizza Margherita',     'Molho de tomate, muçarela e manjericão.',                    49.90),
   ('Pizzas',       'Pizza Calabresa',      'Calabresa artesanal e cebola roxa.',                         52.90),
-  ('Pizzas',       'Pizza Quatro Queijos', 'Muçarela, provolone, parmesão e gorgonzola.',                56.90),
   ('Bebidas',      'Refrigerante lata',    '350 ml.',                                                    6.50),
   ('Bebidas',      'Suco natural',         'Laranja ou limão, 500 ml.',                                  9.90),
   ('Bebidas',      'Água mineral',         '500 ml, com ou sem gás.',                                    4.50),
   ('Sobremesas',   'Brownie com sorvete',  'Brownie de chocolate meio amargo e sorvete de creme.',       18.00),
-  ('Sobremesas',   'Pudim',                'Pudim de leite condensado com calda de caramelo.',           12.00),
   ('Sobremesas',   'Petit gâteau',         'Bolinho de chocolate com recheio cremoso.',                  22.00)
 ) AS p (categoria, nome, descricao, preco)
 JOIN categorias c ON c.nome = p.categoria
 ORDER BY c.id, p.nome;
 
--- Fotos dos hambúrgueres (arquivos em front-bocatto/public/images/produtos).
+-- Fotos dos produtos (os arquivos ficam em front-bocatto/public/images/produtos).
 UPDATE produtos SET imagem_url = f.url
 FROM (VALUES
-  ('Bocatto Clássico', '/images/produtos/bocatto-classico.jpeg'),
-  ('Bocatto Bacon',    '/images/produtos/bocatto-bacon.jpg'),
-  ('Bocatto Veggie',   '/images/produtos/bocatto-veggie.webp')
+  ('Bocatto Clássico',    '/images/produtos/bocatto-classico.jpeg'),
+  ('Bocatto Bacon',       '/images/produtos/bocatto-bacon.jpg'),
+  ('Bocatto Duplo',       '/images/produtos/bocatto-duplo.jpg'),
+  ('Pizza Margherita',    '/images/produtos/pizza-marguerita.jpg'),
+  ('Pizza Calabresa',     '/images/produtos/pizza-calabresa.jpg'),
+  ('Refrigerante lata',   '/images/produtos/referigerante-lata.webp'),
+  ('Suco natural',        '/images/produtos/suco-natural.jpg'),
+  ('Água mineral',        '/images/produtos/agua-mineral.jpg'),
+  ('Brownie com sorvete', '/images/produtos/brownie-sorvete.jpg'),
+  ('Petit gâteau',        '/images/produtos/petit-gateau.jpg')
 ) AS f (nome, url)
 WHERE produtos.nome = f.nome;
 
--- Três pedidos de exemplo do cliente, entregues no endereço "Trabalho".
--- Os itens copiam nome e preço do cardápio; subtotal e total são calculados
--- a partir dos itens (taxa de entrega: R$ 5,00, a mesma TAXA_ENTREGA da API).
+-- Três pedidos de exemplo do cliente, no endereço "Trabalho".
+-- Nome e preço vêm do cardápio e o subtotal é somado dos itens
+-- (taxa de entrega de R$ 5,00, igual à TAXA_ENTREGA da API).
 CREATE TEMPORARY TABLE pedidos_exemplo (
   ordem       INTEGER,
   status      VARCHAR(30),
@@ -197,7 +192,7 @@ INSERT INTO pedidos_exemplo VALUES
   (3, 'em_preparo', now() - INTERVAL '15 minutes', 'Bocatto Clássico', 2),
   (3, 'em_preparo', now() - INTERVAL '15 minutes', 'Suco natural',     1);
 
--- Um pedido por "ordem", com o subtotal somado dos itens.
+-- Um pedido para cada "ordem", com o subtotal somado dos itens.
 INSERT INTO pedidos (
   usuario_id, status,
   endereco_rua, endereco_numero, endereco_complemento, endereco_bairro, endereco_cidade, endereco_cep,
@@ -222,9 +217,7 @@ JOIN pedidos  pe ON pe.criado_em = x.criado_em
 ORDER BY pe.id, p.id;
 
 
--- -----------------------------------------------------------------------------
--- Controle do sequelize-cli (tudo já aplicado)
--- -----------------------------------------------------------------------------
+-- ===== Controle do sequelize-cli (marca tudo como já aplicado) =====
 
 INSERT INTO "SequelizeMeta" (name) VALUES
   ('20261117000001-criar-usuarios.js'),

@@ -9,7 +9,7 @@ import { mensagemDeErro } from '@/services/api';
 import { listarTodosPedidos } from '@/services/pedidoService';
 import { formatarMoeda } from '@/utils/formatadores';
 
-// Novos pedidos aparecem sozinhos: a lista é recarregada neste intervalo.
+// Recarrega a lista nesse intervalo para os pedidos novos aparecerem sozinhos.
 const ATUALIZAR_A_CADA_MS = 15_000;
 
 const FILTROS = [
@@ -24,7 +24,7 @@ const FILTROS = [
 
 const hora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
-// Tela /admin: pedidos recebidos, com filtro por status e o próximo passo de cada um.
+// Página /admin: pedidos com filtro por status e o próximo passo de cada um.
 export default function PainelPedidos() {
   const [dados, setDados] = useState({ status: 'carregando' });
   const [tentativa, setTentativa] = useState(0);
@@ -47,7 +47,7 @@ export default function PainelPedidos() {
     };
   }, [buscar, tentativa]);
 
-  // Atualização em segundo plano: só troca a tela se a busca der certo.
+  // Atualiza por trás e só troca a tela se a busca der certo.
   useEffect(() => {
     const timer = setInterval(() => {
       buscar().then((resultado) => resultado.status === 'pronto' && setDados(resultado));
@@ -58,7 +58,7 @@ export default function PainelPedidos() {
   const pedidos = dados.pedidos ?? [];
   const filtro = FILTROS.find((f) => f.id === filtroId);
   const visiveis = filtro.status ? pedidos.filter((p) => filtro.status.includes(p.status)) : pedidos;
-  // Em andamento: o mais antigo primeiro (é o próximo a sair). Nos outros, o mais recente primeiro.
+  // Em andamento mostra o mais antigo primeiro (é o próximo a sair). Nos outros, o mais novo primeiro.
   const ordenados = filtroId === 'andamento' ? [...visiveis].reverse() : visiveis;
 
   const hoje = new Date().toDateString();

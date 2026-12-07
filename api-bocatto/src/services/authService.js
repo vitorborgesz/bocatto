@@ -8,9 +8,8 @@ import { AppError } from '../utils/appError.js';
 
 const RODADAS_BCRYPT = 10;
 
-// Hash de uma senha qualquer, usado quando o e-mail NÃO existe no login:
-// o tempo de resposta fica parecido nos dois casos e não revela quais
-// e-mails estão cadastrados.
+// Hash de mentira, usado quando o e-mail não existe no login. Assim o tempo de
+// resposta fica parecido e não dá para descobrir quais e-mails estão cadastrados.
 const HASH_FICTICIO = bcrypt.hashSync('senha-ficticia-para-equalizar-tempo', RODADAS_BCRYPT);
 
 const semSenha = (usuario) => {
@@ -19,7 +18,7 @@ const semSenha = (usuario) => {
 };
 
 export function gerarToken(usuario) {
-  // O conteúdo do JWT é apenas codificado, não cifrado: só o id vai nele.
+  // O JWT não é criptografado, só codificado. Por isso só vai o id nele.
   return jwt.sign({ sub: String(usuario.id) }, env.JWT_SECRET, {
     algorithm: 'HS256',
     expiresIn: env.JWT_EXPIRES_IN,
@@ -27,7 +26,7 @@ export function gerarToken(usuario) {
 }
 
 export function verificarToken(token) {
-  // Lista explícita: quem decide o algoritmo é o servidor, não o token.
+  // Fixa o algoritmo aqui: quem decide é o servidor, não o token.
   return jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
 }
 
@@ -36,7 +35,7 @@ export async function buscarUsuarioAtivo(id) {
   return usuario?.ativo ? usuario : null;
 }
 
-// Cadastro público: sempre cria um CLIENTE. Contas admin vêm do seed.
+// Cadastro sempre cria cliente. Admin só vem do seed.
 export async function cadastrar({ nome, email, senha }) {
   const senha_hash = await bcrypt.hash(senha, RODADAS_BCRYPT);
 
@@ -44,8 +43,8 @@ export async function cadastrar({ nome, email, senha }) {
     const usuario = await Usuario.create({ nome, email, senha_hash, perfil: 'cliente' });
     return semSenha(usuario);
   } catch (erro) {
-    // Quem garante e-mail único é a constraint do banco (checar antes com
-    // um SELECT não impede duas requisições simultâneas).
+    // Quem garante o e-mail único é o UNIQUE do banco (um SELECT antes
+    // não resolveria duas requisições ao mesmo tempo).
     if (erro instanceof UniqueConstraintError) {
       throw new AppError(409, 'E-mail já cadastrado');
     }
@@ -56,11 +55,11 @@ export async function cadastrar({ nome, email, senha }) {
 export async function login({ email, senha }) {
   const usuario = await Usuario.unscoped().findOne({ where: { email } });
 
-  // Compara a senha MESMO se o usuário não existir (tempo de resposta parecido).
+  // Compara a senha mesmo se o usuário não existir, para demorar o mesmo tempo.
   const senhaOk = await bcrypt.compare(senha, usuario?.senha_hash ?? HASH_FICTICIO);
 
   if (!usuario || !senhaOk || !usuario.ativo) {
-    // Mesma mensagem para "e-mail não existe" e "senha errada".
+    // Mesma mensagem para e-mail que não existe e para senha errada.
     throw new AppError(401, 'E-mail ou senha inválidos');
   }
 

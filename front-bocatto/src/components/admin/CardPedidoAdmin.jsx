@@ -16,7 +16,7 @@ const PROXIMO_PASSO = {
 };
 const PODE_CANCELAR = ['pendente', 'em_preparo'];
 
-// "agora", "há 12 min", "há 2 h": quanto tempo o pedido está esperando.
+// Quanto tempo o pedido está esperando: "agora", "há 12 min", "há 2 h".
 function tempoDesde(data) {
   const minutos = Math.floor((Date.now() - new Date(data).getTime()) / 60_000);
   if (minutos < 1) return 'agora';
@@ -24,7 +24,7 @@ function tempoDesde(data) {
   return `há ${Math.floor(minutos / 60)} h`;
 }
 
-// Card de um pedido no painel: cliente, itens, endereço, total e o botão do próximo passo.
+// Card do pedido no painel, com o botão para o próximo passo.
 export default function CardPedidoAdmin({ pedido, aoAtualizar }) {
   const [enviando, setEnviando] = useState(false);
   const [confirmandoCancelamento, setConfirmandoCancelamento] = useState(false);
@@ -46,7 +46,7 @@ export default function CardPedidoAdmin({ pedido, aoAtualizar }) {
     setErro(null);
     try {
       const atualizado = await alterarStatusPedido(pedido.id, status);
-      // A resposta não traz o cliente: mantém o que já estava na tela.
+      // A resposta não vem com o cliente, então mantém o que já estava.
       aoAtualizar({ ...atualizado, cliente: pedido.cliente });
       setConfirmandoCancelamento(false);
     } catch (e) {

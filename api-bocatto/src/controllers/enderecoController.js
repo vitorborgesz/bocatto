@@ -1,7 +1,7 @@
 import { Endereco } from '../models/index.js';
 import { AppError } from '../utils/appError.js';
 
-// O cliente só enxerga e altera os PRÓPRIOS endereços.
+// O cliente só vê e mexe nos próprios endereços.
 async function buscarDoUsuario(id, usuarioId) {
   const endereco = await Endereco.findOne({ where: { id, usuario_id: usuarioId } });
   if (!endereco) {
@@ -29,7 +29,7 @@ export async function atualizar(req, res) {
   res.json(endereco);
 }
 
-// Os pedidos guardam uma cópia do endereço, então excluir não afeta o histórico.
+// Pode excluir tranquilo, os pedidos têm uma cópia do endereço.
 export async function excluir(req, res) {
   const endereco = await buscarDoUsuario(req.params.id, req.usuario.id);
   await endereco.destroy();

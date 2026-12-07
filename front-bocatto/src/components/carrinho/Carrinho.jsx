@@ -11,7 +11,7 @@ import { IconeSeta } from '@/components/ui/Icones';
 import LinkVoltar from '@/components/ui/LinkVoltar';
 import { useCart } from '@/contexts/CartContext';
 
-// Tela /carrinho: itens com quantidade + resumo com subtotal, taxa de entrega e total.
+// Página /carrinho: itens com quantidade e o resumo com subtotal, taxa e total.
 export default function Carrinho() {
   const { itens, subtotal, carregando } = useCart();
   const { taxa, removidos } = useDadosCarrinho();

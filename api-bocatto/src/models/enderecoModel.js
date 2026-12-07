@@ -1,12 +1,12 @@
 import { DataTypes } from 'sequelize';
 
-// Endereços salvos do cliente. O pedido guarda uma CÓPIA, não uma referência.
+// Endereços salvos do cliente. O pedido guarda uma cópia, não uma referência.
 export default (sequelize) =>
   sequelize.define(
     'Endereco',
     {
       usuario_id: { type: DataTypes.INTEGER, allowNull: false },
-      // "Casa", "Trabalho"... (opcional)
+      // Opcional, tipo "Casa" ou "Trabalho".
       apelido: { type: DataTypes.STRING(40) },
       rua: { type: DataTypes.STRING(150), allowNull: false },
       numero: { type: DataTypes.STRING(20), allowNull: false },

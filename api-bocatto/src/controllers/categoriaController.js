@@ -28,7 +28,7 @@ export async function atualizar(req, res) {
 export async function excluir(req, res) {
   const categoria = await buscarOuFalhar(req.params.id);
 
-  // A FK também recusa, mas assim a mensagem fica mais clara.
+  // A FK já bloquearia, mas assim a mensagem de erro fica mais clara.
   if (await Produto.count({ where: { categoria_id: categoria.id } })) {
     throw new AppError(409, 'A categoria tem produtos. Mova-os para outra categoria antes de excluir.');
   }

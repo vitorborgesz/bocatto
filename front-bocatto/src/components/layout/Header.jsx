@@ -19,12 +19,12 @@ const LINK_PAINEL = { href: '/admin', rotulo: 'Painel', ativos: ['/admin'] };
 const botaoRedondo =
   'relative flex h-10 w-10 items-center justify-center rounded-full border border-borda bg-white transition-colors hover:border-tinta';
 
-// Header do site, igual para todos. O admin vê também o link "Painel".
+// Header do site, igual para todo mundo.
 export default function Header() {
   const caminho = usePathname();
   const { quantidadeTotal } = useCart();
   const { usuario } = useAuth();
-  // O admin vê também o atalho para o painel de gestão.
+  // O admin ganha também o link para o painel.
   const links = usuario?.perfil === 'admin' ? [...LINKS, LINK_PAINEL] : LINKS;
 
   return (
@@ -69,7 +69,7 @@ export default function Header() {
   );
 }
 
-// Sem login: leva para /login. Logado: menu curto com pedidos, painel (admin) e sair.
+// Sem login leva para /login. Logado, abre um menu com pedidos, painel (admin) e sair.
 function MenuUsuario() {
   const { usuario, logout } = useAuth();
   const [aberto, setAberto] = useState(false);

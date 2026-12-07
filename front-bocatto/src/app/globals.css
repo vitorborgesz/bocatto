@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
-/* Tokens da identidade visual (Figma). Uso nas classes: bg-marca, text-tinta,
-   border-borda, bg-creme, font-display... */
+/* Cores da marca (vieram do Figma). Viram classes do Tailwind: bg-marca, text-tinta, border-borda... */
 @theme {
   --color-marca: #e8590c;
   --color-marca-escura: #c2410c;
@@ -13,7 +12,7 @@
   --color-sucesso: #2f9e44;
   --color-erro: #e03131;
 
-  /* Animação do aviso "Adicionado ao carrinho" entrando: animate-aviso. */
+  /* Animação do aviso de "Adicionado ao carrinho" (animate-aviso). */
   --animate-aviso: aviso-entra 220ms ease-out;
 
   @keyframes aviso-entra {
@@ -24,7 +23,7 @@
   }
 }
 
-/* Fontes carregadas pelo next/font no layout raiz (variáveis CSS no <html>). */
+/* As fontes vêm do next/font, carregadas no layout raiz. */
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;

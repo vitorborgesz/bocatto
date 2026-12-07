@@ -12,12 +12,12 @@ import produtoRoute from './src/routes/produtoRoute.js';
 
 const app = express();
 
-// CORS restrito: só os front-ends listados em CORS_ORIGINS.
-// (CORS protege o usuário no navegador; não impede chamadas pelo Postman/curl.)
+// Só os fronts do CORS_ORIGINS podem chamar a API pelo navegador.
+// (Isso não bloqueia Postman/curl, o CORS é coisa do navegador.)
 app.use(cors({ origin: env.CORS_ORIGINS }));
 app.use(express.json());
 
-// API de pé E banco respondendo. 503 se o banco estiver fora.
+// Rota para testar se a API e o banco estão no ar. Se o banco cair, volta 503.
 app.get('/health', async (req, res) => {
   try {
     await sequelize.query('SELECT 1');
@@ -27,14 +27,13 @@ app.get('/health', async (req, res) => {
   }
 });
 
-// Rotas por módulo.
 app.use('/auth', authRoute);
 app.use('/categorias', categoriaRoute);
 app.use('/produtos', produtoRoute);
 app.use('/enderecos', enderecoRoute);
 app.use('/pedidos', pedidoRoute);
 
-// Precisam vir depois de todas as rotas.
+// Esses dois têm que ficar depois de todas as rotas.
 app.use(rotaNaoEncontrada);
 app.use(tratarErros);
 

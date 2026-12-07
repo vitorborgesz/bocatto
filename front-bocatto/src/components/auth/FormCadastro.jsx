@@ -22,7 +22,7 @@ function validar({ nome, email, senha, confirmacao }) {
   return erros;
 }
 
-// Cria a conta (sempre como cliente) e já entra no site.
+// Cria a conta (sempre cliente) e já entra no site.
 export default function FormCadastro() {
   const { usuario, login } = useAuth();
   const router = useRouter();
@@ -32,7 +32,7 @@ export default function FormCadastro() {
   const [erros, setErros] = useState({});
   const [enviando, setEnviando] = useState(false);
 
-  // Logado (inclusive logo depois de criar a conta): segue para o site.
+  // Se já estiver logado (inclusive logo depois de criar a conta), vai para o site.
   useEffect(() => {
     if (usuario) router.replace(destinoDoUsuario(usuario, voltar));
   }, [usuario, voltar, router]);
@@ -55,7 +55,7 @@ export default function FormCadastro() {
     try {
       await cadastrar({ nome: dados.nome.trim(), ...credenciais });
     } catch (erro) {
-      // 409 = e-mail já usado; 400 = validação da API, campo a campo.
+      // 409 é e-mail repetido; 400 é erro de validação, campo por campo.
       const porCampo = Object.fromEntries(
         (erro.response?.data?.detalhes ?? []).map(({ campo: nome, mensagem }) => [nome, mensagem]),
       );
@@ -73,7 +73,7 @@ export default function FormCadastro() {
       return;
     }
 
-    // Conta criada: entra direto (o redirecionamento acontece no useEffect).
+    // Conta criada, já faz o login (quem redireciona é o useEffect).
     try {
       await login(credenciais);
     } catch {

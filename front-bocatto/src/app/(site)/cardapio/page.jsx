@@ -2,7 +2,7 @@ import Cardapio from '@/components/cardapio/Cardapio';
 
 export const metadata = { title: 'Cardápio' };
 
-// Rota: /cardapio — produtos ativos (GET /produtos) filtrados por categoria (GET /categorias).
+// Página /cardapio (é o mesmo cardápio da tela inicial).
 export default function CardapioPage() {
   return <Cardapio />;
 }

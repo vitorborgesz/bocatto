@@ -8,8 +8,7 @@ import { BadgeStatus, ETAPAS } from '@/components/pedidos/statusPedido';
 import { IconeCheck, IconeRelogio } from '@/components/ui/Icones';
 import { formatarDataPedido, formatarMoeda } from '@/utils/formatadores';
 
-// Card de um pedido que ainda não foi concluído: etapa atual na linha de progresso,
-// detalhes e o botão de cancelar (enquanto pendente).
+// Card do pedido em andamento: etapa atual, detalhes e o botão de cancelar (se estiver pendente).
 export default function PedidoEmAndamento({ pedido, aoAtualizar }) {
   const [aberto, setAberto] = useState(false);
 
@@ -39,8 +38,8 @@ export default function PedidoEmAndamento({ pedido, aoAtualizar }) {
   );
 }
 
-// Etapas concluídas ficam laranja. A linha entre duas etapas só fica laranja quando
-// o pedido já chegou na etapa seguinte (ex.: "Saiu para entrega" não pinta até "Entregue").
+// As etapas concluídas ficam laranja. A linha entre duas etapas só pinta quando o pedido
+// já chegou na próxima (ex.: em "Saiu para entrega" a linha até "Entregue" fica cinza).
 function Progresso({ status }) {
   const atual = ETAPAS.findIndex((etapa) => etapa.status === status);
 

@@ -1,9 +1,8 @@
 import AreaProtegida from '@/components/auth/AreaProtegida';
 import Header from '@/components/layout/Header';
 
-// Layout único do site: as mesmas páginas e o mesmo header para cliente e admin.
-// Só abre depois do login (sem login, vai para /login).
-// A única página exclusiva do admin é /admin, protegida na própria página.
+// Layout de todas as páginas do site, igual para cliente e admin.
+// Só abre logado (senão vai para /login). A /admin se protege na própria página.
 export default function SiteLayout({ children }) {
   return (
     <AreaProtegida>

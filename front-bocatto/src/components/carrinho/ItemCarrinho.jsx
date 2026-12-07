@@ -6,7 +6,7 @@ import { IconeLixeira, IconeMais, IconeMenos } from '@/components/ui/Icones';
 import { QUANTIDADE_MAXIMA, useCart } from '@/contexts/CartContext';
 import { formatarMoeda } from '@/utils/formatadores';
 
-// Uma linha do carrinho: foto, nome, descrição, quantidade, remover e preço da linha.
+// Uma linha do carrinho: foto, nome, quantidade, remover e preço.
 export default function ItemCarrinho({ item }) {
   const { alterarQuantidade } = useCart();
   const { id, nome, descricao, quantidade } = item;
@@ -50,7 +50,7 @@ export default function ItemCarrinho({ item }) {
             Remover
           </button>
 
-          {/* No celular o preço fica nesta linha; no desktop, na coluna da direita. */}
+          {/* No celular o preço fica aqui; no desktop fica na coluna da direita. */}
           <Preco item={item} className="ml-auto sm:hidden" />
         </div>
       </div>
@@ -60,7 +60,7 @@ export default function ItemCarrinho({ item }) {
   );
 }
 
-// Preço da linha (preço × quantidade); com mais de 1 unidade, mostra também o unitário.
+// Preço da linha (preço x quantidade). Com mais de 1 unidade mostra o unitário também.
 function Preco({ item, className }) {
   const centavos = Math.round(Number(item.preco) * 100) * item.quantidade;
   return (
@@ -88,7 +88,7 @@ function BotaoQuantidade({ rotulo, children, ...props }) {
   );
 }
 
-// Foto do produto ou, sem foto, a inicial da categoria (igual ao cardápio).
+// Foto do produto, ou a inicial da categoria se não tiver foto (igual no cardápio).
 function Foto({ item }) {
   const [falhou, setFalhou] = useState(false);
   const caixa = 'relative h-20 w-20 shrink-0 overflow-hidden rounded-xl sm:h-[90px] sm:w-[90px]';
@@ -96,7 +96,7 @@ function Foto({ item }) {
   if (item.imagem_url && !falhou) {
     return (
       <div className={caixa}>
-        {/* URLs externas cadastradas pelo admin, como no cardápio. */}
+        {/* Pode ser link de fora, igual no cardápio. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={item.imagem_url}

@@ -1,6 +1,6 @@
 import { formatarMoeda } from '@/utils/formatadores';
 
-// Itens, endereço de entrega e valores do pedido (cópias gravadas na hora da compra).
+// Itens, endereço e valores do pedido (cópias de quando foi comprado).
 export default function DetalhesPedido({ pedido }) {
   const endereco = [
     `${pedido.endereco_rua}, ${pedido.endereco_numero}`,

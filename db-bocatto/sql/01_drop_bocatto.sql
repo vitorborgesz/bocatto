@@ -1,18 +1,11 @@
--- =============================================================================
--- Bocatto - 01_drop_bocatto.sql
--- APAGA todas as tabelas do Bocatto (e TODOS os dados) do banco db-bocatto.
---
--- O banco db-bocatto continua existindo, só que vazio. Depois rode o
--- 02_create_bocatto.sql para criar tudo de novo.
---
--- No DataGrip: conecte no banco db-bocatto e execute o script inteiro
--- (Execute Script / Ctrl+Shift+F10, ou selecione tudo e Ctrl+Enter).
--- =============================================================================
+-- 01_drop_bocatto.sql
+-- Apaga todas as tabelas do Bocatto, com todos os dados, do banco db-bocatto.
+-- O banco continua existindo, só fica vazio. Depois é só rodar o 02_create_bocatto.sql.
+-- No DataGrip: conecta no db-bocatto e executa o script inteiro (Ctrl+Shift+F10).
 
 BEGIN;
 
--- Trava de segurança: só roda conectado no db-bocatto.
--- Em qualquer outro banco (projeto_salas, loja...) o script para aqui e nada é apagado.
+-- Trava: se não estiver conectado no db-bocatto, para aqui e não apaga nada.
 DO $$
 BEGIN
   IF current_database() <> 'db-bocatto' THEN
@@ -21,7 +14,7 @@ BEGIN
 END
 $$;
 
--- CASCADE leva junto as FKs, os índices e as sequências (ids) de cada tabela.
+-- O CASCADE apaga junto as FKs, os índices e as sequências dos ids.
 DROP TABLE IF EXISTS
   pedido_itens,
   pedidos,

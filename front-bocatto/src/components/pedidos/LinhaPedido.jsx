@@ -7,7 +7,7 @@ import DetalhesPedido from '@/components/pedidos/DetalhesPedido';
 import { BadgeStatus } from '@/components/pedidos/statusPedido';
 import { formatarDataPedido, formatarMoeda } from '@/utils/formatadores';
 
-// Item do histórico (entregue ou cancelado): status, número, data e total.
+// Pedido do histórico (entregue ou cancelado): status, número, data e total.
 export default function LinhaPedido({ pedido }) {
   const [aberto, setAberto] = useState(false);
 

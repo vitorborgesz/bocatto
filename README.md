@@ -12,6 +12,9 @@ preparo e entrega, e manter o cardápio atualizado.
 | Banco de dados (scripts SQL) | [`db-bocatto/`](db-bocatto/) | PostgreSQL em `localhost:5432`, banco `db-bocatto` |
 | Documentação extra | [`docs/`](docs/) | — |
 
+> **Documentação técnica completa** (cada tecnologia, pasta, arquivo, rota, tabela e
+> fluxo explicados): [docs/DOCUMENTACAO_TECNICA.md](docs/DOCUMENTACAO_TECNICA.md).
+
 ---
 
 ## Sumário

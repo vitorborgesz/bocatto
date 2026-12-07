@@ -8,12 +8,12 @@ const CartContext = createContext(null);
 
 const CARRINHO_VAZIO = { itens: [] };
 
-// Mesmo limite por item que a API aceita no pedido.
+// Mesmo limite por item que a API aceita.
 export const QUANTIDADE_MAXIMA = 99;
 
 const limitar = (quantidade) => Math.min(quantidade, QUANTIDADE_MAXIMA);
 
-// O que o carrinho guarda de cada produto (só para exibir).
+// O que o carrinho guarda de cada produto (só para mostrar na tela).
 const dadosDoProduto = (produto) => ({
   id: produto.id,
   nome: produto.nome,
@@ -25,13 +25,13 @@ const dadosDoProduto = (produto) => ({
 
 const salvarItens = (itens) => salvarLocal(CHAVES.carrinho, itens.length > 0 ? { itens } : null);
 
-// Carrinho no localStorage: { itens: [{ id, nome, preco, descricao, imagem_url, categoria, quantidade }] }.
-// Serve só para a tela: ao finalizar, a API relê nome e preço do banco.
+// Carrinho salvo no localStorage. É só para a tela: na hora do pedido a API
+// pega nome e preço de novo no banco.
 export function CartProvider({ children }) {
   const armazenado = useArmazenamentoLocal(CHAVES.carrinho);
   const carrinho = armazenado ?? CARRINHO_VAZIO;
 
-  // Devolve a quantidade desse produto no carrinho depois de adicionar.
+  // Retorna quantos desse produto ficaram no carrinho.
   const adicionar = useCallback((produto, quantidade = 1) => {
     const { itens } = lerLocal(CHAVES.carrinho) ?? CARRINHO_VAZIO;
     const existe = itens.some((item) => item.id === produto.id);
@@ -45,7 +45,7 @@ export function CartProvider({ children }) {
     return novosItens.find((item) => item.id === produto.id).quantidade;
   }, []);
 
-  // Quantidade 0 remove o item; carrinho sem itens é esvaziado.
+  // Quantidade 0 tira o item. Se o carrinho ficar vazio, limpa tudo.
   const alterarQuantidade = useCallback((produtoId, quantidade) => {
     const { itens } = lerLocal(CHAVES.carrinho) ?? CARRINHO_VAZIO;
     const novosItens =
@@ -56,7 +56,7 @@ export function CartProvider({ children }) {
   }, []);
 
   // Atualiza nome, preço e foto com o cardápio atual e tira o que saiu do cardápio.
-  // Devolve os nomes dos itens removidos.
+  // Retorna os nomes dos itens tirados.
   const sincronizar = useCallback((produtosAtivos) => {
     const { itens } = lerLocal(CHAVES.carrinho) ?? CARRINHO_VAZIO;
     const porId = new Map(produtosAtivos.map((produto) => [produto.id, produto]));
@@ -65,7 +65,7 @@ export function CartProvider({ children }) {
       .filter((item) => porId.has(item.id))
       .map((item) => ({ ...dadosDoProduto(porId.get(item.id)), quantidade: item.quantidade }));
 
-    // Só grava se algo mudou (evita avisar a tela à toa).
+    // Só salva se mudou alguma coisa, para não atualizar a tela à toa.
     if (JSON.stringify(novosItens) !== JSON.stringify(itens)) salvarItens(novosItens);
     return removidos;
   }, []);
@@ -73,7 +73,7 @@ export function CartProvider({ children }) {
   const limpar = useCallback(() => salvarLocal(CHAVES.carrinho, null), []);
 
   const valor = useMemo(() => {
-    // Soma em centavos: somar "49.90" + "6.50" como float acumula erro de arredondamento.
+    // Soma em centavos porque "49.90" + "6.50" em float dá erro de arredondamento.
     const centavos = carrinho.itens.reduce(
       (soma, item) => soma + Math.round(Number(item.preco) * 100) * item.quantidade,
       0,
@@ -82,7 +82,7 @@ export function CartProvider({ children }) {
       itens: carrinho.itens,
       quantidadeTotal: carrinho.itens.reduce((soma, item) => soma + item.quantidade, 0),
       subtotal: centavos / 100,
-      // true só no primeiro render (servidor/hidratação), antes de ler o localStorage.
+      // Fica true só no primeiro render, antes de ler o localStorage.
       carregando: armazenado === undefined,
       adicionar,
       alterarQuantidade,

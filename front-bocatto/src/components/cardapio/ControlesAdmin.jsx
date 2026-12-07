@@ -7,8 +7,8 @@ import Interruptor from '@/components/ui/Interruptor';
 import { mensagemDeErro } from '@/services/api';
 import { atualizarProduto } from '@/services/cardapioService';
 
-// Barra que só o admin vê no card do cardápio: disponível/indisponível, editar e excluir.
-// A API confere o perfil de novo (PUT e DELETE /produtos/:id são só para admin).
+// Controles que só o admin vê no card: disponível, editar e excluir.
+// A API confere o perfil de novo (PUT e DELETE /produtos/:id são só admin).
 export default function ControlesAdmin({ produto, aoAtualizar, aoEditar, aoExcluir }) {
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState(null);

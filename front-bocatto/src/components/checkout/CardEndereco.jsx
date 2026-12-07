@@ -1,7 +1,7 @@
 import { IconePin } from '@/components/ui/Icones';
 import { formatarCep } from '@/utils/formatadores';
 
-// Card de endereço que funciona como opção de rádio (um só selecionado).
+// Card de endereço que funciona como um radio (só um fica marcado).
 export default function CardEndereco({ endereco, selecionado, aoEscolher }) {
   const { apelido, rua, numero, complemento, bairro, cidade, cep } = endereco;
   const ruaENumero = [`${rua}, ${numero}`, complemento].filter(Boolean).join(' · ');
@@ -31,7 +31,7 @@ export default function CardEndereco({ endereco, selecionado, aoEscolher }) {
       <IconePin className="mt-0.5 h-[18px] w-[18px] shrink-0" />
 
       <span className="min-w-0">
-        {/* Sem apelido, a própria rua vira o título. */}
+        {/* Sem apelido, a rua vira o título. */}
         <span className="block font-semibold">{apelido || ruaENumero}</span>
         {apelido && <span className="mt-1 block text-sm font-semibold">{ruaENumero}</span>}
         <span className="mt-1 block text-xs text-suave">

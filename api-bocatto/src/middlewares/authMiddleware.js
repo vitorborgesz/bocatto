@@ -1,7 +1,7 @@
 import { buscarUsuarioAtivo, verificarToken } from '../services/authService.js';
 import { AppError } from '../utils/appError.js';
 
-// Exige "Authorization: Bearer <token>" e coloca o usuário em req.usuario.
+// Confere o "Authorization: Bearer <token>" e coloca o usuário em req.usuario.
 export async function autenticar(req, res, next) {
   const [esquema, token] = (req.headers.authorization ?? '').split(' ');
 
@@ -16,8 +16,8 @@ export async function autenticar(req, res, next) {
     throw new AppError(401, 'Sessão inválida ou expirada');
   }
 
-  // Token válido de um usuário desativado (ou apagado) também é recusado.
-  // O perfil é lido do banco, não do token, porque pode ter mudado.
+  // Busca o usuário no banco: se foi desativado ou apagado, o token não vale mais.
+  // O perfil vem do banco e não do token porque pode ter mudado.
   const usuario = await buscarUsuarioAtivo(Number(payload.sub));
   if (!usuario) {
     throw new AppError(401, 'Sessão inválida ou expirada');
@@ -27,7 +27,7 @@ export async function autenticar(req, res, next) {
   return next();
 }
 
-// Restringe a rota a um ou mais perfis. Usar DEPOIS de autenticar.
+// Deixa passar só os perfis informados. Tem que vir depois do autenticar.
 // Ex.: router.get('/pedidos', autenticar, exigirPerfil('admin'), ...)
 export const exigirPerfil = (...perfis) => (req, res, next) => {
   if (!perfis.includes(req.usuario?.perfil)) {

@@ -7,7 +7,7 @@ import { enderecoAtualizacaoSchema, enderecoSchema } from '../utils/enderecoSche
 
 const router = Router();
 
-// Endereços pessoais de quem está logado (cliente ou admin): cada um só vê os próprios.
+// Endereços de quem está logado (cliente ou admin). Cada um só vê os seus.
 router.use(autenticar, exigirPerfil('cliente', 'admin'));
 
 router.get('/', enderecoController.listar);

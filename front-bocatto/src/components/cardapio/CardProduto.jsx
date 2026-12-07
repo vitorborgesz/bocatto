@@ -9,8 +9,8 @@ import { useAviso } from '@/contexts/AvisoContext';
 import { useCart } from '@/contexts/CartContext';
 import { formatarMoeda } from '@/utils/formatadores';
 
-// Card horizontal: foto (ou placeholder com a inicial da categoria) + nome, descrição e preço.
-// gestao ({ aoAtualizar, aoEditar }) só é passado para o admin: mostra os controles do cardápio.
+// Card do produto: foto (ou a inicial da categoria), nome, descrição e preço.
+// gestao só vem para o admin e mostra os controles do cardápio.
 export default function CardProduto({ produto, inicial, comMordida = false, gestao = null }) {
   const { adicionar } = useCart();
   const avisar = useAviso();
@@ -18,7 +18,7 @@ export default function CardProduto({ produto, inicial, comMordida = false, gest
   const [fotoFalhou, setFotoFalhou] = useState(false);
   const temFoto = Boolean(produto.imagem_url) && !fotoFalhou;
 
-  // Mostra o "check" por um instante depois de adicionar.
+  // Mostra o check por um instante depois de adicionar.
   useEffect(() => {
     if (!adicionado) return undefined;
     const timer = setTimeout(() => setAdicionado(false), 1200);
@@ -39,7 +39,7 @@ export default function CardProduto({ produto, inicial, comMordida = false, gest
     <article className="flex min-h-40 overflow-hidden rounded-2xl border border-borda bg-white transition-shadow hover:shadow-[0_6px_24px_-12px_rgba(31,22,18,0.18)]">
       <div className={`relative w-28 shrink-0 sm:w-33.75 ${produto.ativo === false ? 'opacity-40 grayscale' : ''}`}>
         {temFoto ? (
-          // Imagens vêm de URLs externas cadastradas pelo admin; <img> evita configurar domínios no next/image.
+          // As fotos podem ser links de fora, e com <img> não precisa configurar domínio no next/image.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={produto.imagem_url}
@@ -75,7 +75,7 @@ export default function CardProduto({ produto, inicial, comMordida = false, gest
           <span className="font-display text-base font-bold text-marca tabular-nums">
             {formatarMoeda(produto.preco)}
           </span>
-          {/* Indisponível não vai para o carrinho (a API também recusaria no pedido). */}
+          {/* Produto indisponível não pode ir para o carrinho (a API também barraria). */}
           {produto.ativo !== false && (
             <button
               type="button"

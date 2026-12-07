@@ -1,6 +1,6 @@
-// Valida o corpo da requisição com um schema do Zod.
-// Uso na rota: router.post('/login', validar(loginSchema), controller.login)
-// Se passar, req.body é substituído pelos dados já validados e normalizados.
+// Valida o req.body com um schema do Zod.
+// Ex.: router.post('/login', validar(loginSchema), controller.login)
+// Se estiver tudo certo, troca o req.body pelos dados já limpos.
 export const validar = (schema) => (req, res, next) => {
   const resultado = schema.safeParse(req.body ?? {});
 

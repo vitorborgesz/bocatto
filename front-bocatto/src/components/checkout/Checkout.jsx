@@ -17,7 +17,7 @@ import { mensagemDeErro } from '@/services/api';
 import { listarEnderecos } from '@/services/enderecoService';
 import { criarPedido } from '@/services/pedidoService';
 
-// Tela /checkout: escolher (ou cadastrar) o endereço de entrega e confirmar o pedido.
+// Página /checkout: escolher ou cadastrar o endereço e confirmar o pedido.
 export default function Checkout() {
   const router = useRouter();
   const { itens, subtotal, carregando, limpar } = useCart();
@@ -44,9 +44,9 @@ export default function Checkout() {
   }, [tentativa]);
 
   const lista = enderecos.lista ?? [];
-  // Sem escolha ainda: o primeiro endereço já vem marcado.
+  // Se ainda não escolheu, o primeiro endereço já vem marcado.
   const enderecoId = lista.some((e) => e.id === escolhido) ? escolhido : (lista[0]?.id ?? null);
-  // Sem nenhum endereço salvo, o formulário já aparece aberto.
+  // Sem endereço salvo, o formulário já abre.
   const mostrarForm = enderecos.status === 'pronto' && (formAberto || lista.length === 0);
 
   const aoSalvarEndereco = (endereco) => {
@@ -73,7 +73,7 @@ export default function Checkout() {
     }
   };
 
-  // Pedido enviado: segura a tela (o carrinho já foi esvaziado) enquanto abre a confirmação.
+  // Pedido enviado: segura a tela (o carrinho já foi limpo) enquanto abre a confirmação.
   if (envio.status === 'feito') {
     return (
       <div aria-label="Carregando" className="flex justify-center py-24">

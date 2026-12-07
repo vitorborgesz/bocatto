@@ -2,8 +2,8 @@ import { env } from '../config/env.js';
 import { Endereco, Pedido, PedidoItem, Produto, sequelize } from '../models/index.js';
 import { AppError } from '../utils/appError.js';
 
-// Fluxo do pedido para o admin: cada status só pode ir para os listados.
-// Depois de "saiu_para_entrega" não há mais cancelamento pelo sistema.
+// Para onde cada status pode ir (no painel do admin).
+// Depois de "saiu_para_entrega" não dá mais para cancelar.
 const TRANSICOES_ADMIN = {
   pendente: ['em_preparo', 'cancelado'],
   em_preparo: ['saiu_para_entrega', 'cancelado'],
@@ -14,7 +14,7 @@ const TRANSICOES_ADMIN = {
 
 const INCLUIR_ITENS = { model: PedidoItem, as: 'itens', attributes: { exclude: ['pedido_id'] } };
 
-// Contas em centavos (inteiros): somar "49.90" + "6.50" como float acumula erro.
+// Conta em centavos (inteiro), porque somar "49.90" + "6.50" em float dá erro de arredondamento.
 const paraCentavos = (valor) => Math.round(Number(valor) * 100);
 const paraReais = (centavos) => (centavos / 100).toFixed(2);
 
@@ -46,7 +46,7 @@ export async function criar(usuarioId, { endereco_id, itens }) {
   const subtotal = linhas.reduce((soma, l) => soma + paraCentavos(l.preco_unitario) * l.quantidade, 0);
   const taxa = paraCentavos(env.TAXA_ENTREGA);
 
-  // Pedido e itens são gravados juntos: se algo falhar, nada fica pela metade.
+  // Grava pedido e itens juntos na transação: se der erro, não salva nada pela metade.
   const pedidoId = await sequelize.transaction(async (transaction) => {
     const pedido = await Pedido.create(
       {
@@ -91,8 +91,8 @@ export function listarTodos({ status } = {}) {
   });
 }
 
-// O UPDATE só acontece se o status ainda for o lido. Assim, se o cliente cancelar
-// enquanto o admin avança o pedido, só a primeira alteração vale.
+// Só atualiza se o status ainda for o que foi lido. Se o cliente cancelar
+// enquanto o admin avança o pedido, só a primeira ação vale.
 async function trocarStatus(pedido, novoStatus) {
   const [alterados] = await Pedido.update(
     { status: novoStatus },

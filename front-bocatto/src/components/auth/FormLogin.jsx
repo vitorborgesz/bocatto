@@ -20,7 +20,7 @@ export default function FormLogin() {
   const [erros, setErros] = useState({});
   const [enviando, setEnviando] = useState(false);
 
-  // Já logado (inclusive logo depois de entrar): segue para o destino.
+  // Se já estiver logado (ou acabou de entrar), vai para o destino.
   useEffect(() => {
     if (usuario) router.replace(destinoDoUsuario(usuario, voltar));
   }, [usuario, voltar, router]);
@@ -37,7 +37,7 @@ export default function FormLogin() {
     setEnviando(true);
     try {
       await login({ email: email.trim(), senha });
-      // O redirecionamento acontece no useEffect, quando a sessão é salva.
+      // Quem redireciona é o useEffect, quando a sessão é salva.
     } catch (erro) {
       setErros({
         geral: erro.response

@@ -6,9 +6,9 @@ import { useEffect } from 'react';
 import Mordida from '@/components/ui/Mordida';
 import { useAuth } from '@/contexts/AuthContext';
 
-// Mostra o conteúdo só para quem está logado (e, se informado, com o perfil certo).
-// Sem login → /login. Logado sem o perfil exigido (cliente no /admin) → página inicial.
-// Isto controla só a TELA: quem barra de verdade é a API.
+// Só mostra o conteúdo se estiver logado (e com o perfil certo, se a página pedir um).
+// Sem login vai para /login; com o perfil errado volta para o início.
+// Isso só esconde a tela, quem bloqueia de verdade é a API.
 export default function AreaProtegida({ perfil, children }) {
   const { usuario, carregando } = useAuth();
   const router = useRouter();
@@ -21,7 +21,7 @@ export default function AreaProtegida({ perfil, children }) {
       router.replace('/');
       return;
     }
-    // Sem login: guarda a página atual para voltar a ela depois de entrar.
+    // Guarda a página atual para voltar nela depois do login.
     router.replace(caminho === '/' ? '/login' : `/login?voltar=${encodeURIComponent(caminho)}`);
   }, [carregando, permitido, usuario, router, caminho]);
 

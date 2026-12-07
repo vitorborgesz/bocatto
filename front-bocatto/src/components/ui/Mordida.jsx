@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-// Elemento de assinatura da marca: um círculo com uma mordida na borda direita.
+// O símbolo da marca: um círculo com uma mordida do lado direito.
 export default function Mordida({ className = 'h-6 w-6' }) {
   const mascara = useId();
 

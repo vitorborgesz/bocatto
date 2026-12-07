@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
-// Leitura e escrita de JSON no localStorage, avisando quem estiver inscrito
+// Lê e salva JSON no localStorage e avisa quem está usando
 // (useArmazenamentoLocal) para a tela atualizar na hora.
 
 export const CHAVES = {
@@ -25,7 +25,7 @@ export function salvarLocal(chave, valor) {
   } else {
     localStorage.setItem(chave, JSON.stringify(valor));
   }
-  // O evento "storage" do navegador só dispara nas OUTRAS abas; este avisa a aba atual.
+  // O evento "storage" só dispara nas outras abas, esse aqui avisa a aba atual.
   window.dispatchEvent(new Event(EVENTO));
 }
 
@@ -38,16 +38,16 @@ function assinarLocal(avisar) {
   };
 }
 
-// --- Hook para os componentes de cliente ---
+// --- Hook para os componentes ---
 
 const lerNoServidor = () => undefined;
 
-// Valor guardado no localStorage (já convertido de JSON), atualizado sempre que muda.
-// Devolve `undefined` enquanto renderiza no servidor e na hidratação (ainda não dá
-// para saber), e `null` quando não há nada guardado.
+// Valor salvo no localStorage (já em objeto), atualizado sempre que muda.
+// Retorna undefined no servidor e na hidratação (ainda não dá para saber)
+// e null quando não tem nada salvo.
 export function useArmazenamentoLocal(chave) {
-  // O snapshot precisa ser o mesmo valor entre renders: por isso lê a STRING
-  // e só converte depois (um JSON.parse aqui criaria um objeto novo a cada render).
+  // Tem que ler a string e converter depois, porque o snapshot precisa ser o mesmo
+  // valor entre renders (um JSON.parse aqui criaria um objeto novo toda vez).
   const texto = useSyncExternalStore(assinarLocal, () => localStorage.getItem(chave), lerNoServidor);
 
   return useMemo(() => {

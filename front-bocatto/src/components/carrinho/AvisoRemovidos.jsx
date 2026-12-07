@@ -1,4 +1,4 @@
-// Aviso quando itens saíram do cardápio e foram tirados do carrinho.
+// Aviso dos itens que saíram do cardápio e foram tirados do carrinho.
 export default function AvisoRemovidos({ nomes }) {
   if (nomes.length === 0) return null;
   return (

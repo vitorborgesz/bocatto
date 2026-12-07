@@ -1,7 +1,7 @@
 import * as authService from '../services/authService.js';
 
-// Controllers cuidam só do HTTP: pegam os dados já validados da requisição,
-// chamam o service e devolvem a resposta. Erros sobem para o tratarErros (erroMiddleware.js).
+// Os controllers só cuidam do HTTP: pegam os dados já validados, chamam o service
+// e respondem. Se der erro, ele vai para o tratarErros (erroMiddleware.js).
 
 export async function cadastrar(req, res) {
   const usuario = await authService.cadastrar(req.body);

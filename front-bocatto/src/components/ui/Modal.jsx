@@ -4,8 +4,8 @@ import { useEffect, useRef } from 'react';
 
 import { IconeMais } from '@/components/ui/Icones';
 
-// Janela modal com o <dialog> nativo: fecha no Esc, no X e clicando fora.
-// O conteúdo só é montado enquanto está aberta (formulários começam do zero).
+// Janela modal usando o <dialog> do HTML: fecha no Esc, no X ou clicando fora.
+// O conteúdo só monta quando abre, assim o formulário sempre começa limpo.
 export default function Modal({ aberto, aoFechar, titulo, children }) {
   const dialogo = useRef(null);
 
@@ -19,7 +19,7 @@ export default function Modal({ aberto, aoFechar, titulo, children }) {
     <dialog
       ref={dialogo}
       onClose={aoFechar}
-      // O próprio <dialog> só recebe o clique quando ele acontece no fundo escurecido.
+      // O <dialog> só recebe o clique quando é no fundo escuro, aí fecha.
       onClick={(evento) => evento.target === dialogo.current && aoFechar()}
       className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl border border-borda bg-creme p-0 text-tinta backdrop:bg-tinta/40"
     >

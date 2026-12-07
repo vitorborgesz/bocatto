@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { IconeSeta } from '@/components/ui/Icones';
 
-// "← Voltar ao ..." no topo das etapas da compra (carrinho → endereço).
+// Link "Voltar" do carrinho e do checkout.
 export default function LinkVoltar({ href, children }) {
   return (
     <Link

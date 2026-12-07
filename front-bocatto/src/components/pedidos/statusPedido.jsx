@@ -1,4 +1,4 @@
-// Rótulo e cores de cada status (os valores vêm de STATUS_PEDIDO na API).
+// Nome e cor de cada status (os mesmos do STATUS_PEDIDO da API).
 const STATUS = {
   pendente: { rotulo: 'Pendente', cor: 'bg-amber-100 text-amber-800' },
   em_preparo: { rotulo: 'Em preparo', cor: 'bg-marca-clara text-marca' },
@@ -7,7 +7,7 @@ const STATUS = {
   cancelado: { rotulo: 'Cancelado', cor: 'bg-zinc-200/70 text-zinc-600' },
 };
 
-// Etapas mostradas na linha de progresso, na ordem do fluxo.
+// Etapas da linha de progresso, na ordem.
 export const ETAPAS = [
   { status: 'pendente', rotulo: 'Recebido' },
   { status: 'em_preparo', rotulo: 'Em preparo' },

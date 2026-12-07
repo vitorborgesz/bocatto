@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { STATUS_PEDIDO } from '../models/pedidoModel.js';
 
-// Só ids e quantidades: nome, preço e total são sempre lidos do banco pela API.
+// O front manda só ids e quantidades. Nome, preço e total a API pega do banco.
 export const pedidoSchema = z.object({
   endereco_id: z.number().int().positive('Informe o endereço'),
   itens: z

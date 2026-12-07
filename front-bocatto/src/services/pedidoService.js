@@ -1,24 +1,24 @@
 import api from './api';
 
-// Pedidos do cliente logado, do mais recente para o mais antigo (já com os itens).
+// Pedidos de quem está logado, do mais novo para o mais antigo, já com os itens.
 export async function listarMeusPedidos() {
   const { data } = await api.get('/pedidos/meus');
   return data;
 }
 
-// Só funciona enquanto o pedido está "pendente". Devolve o pedido atualizado.
+// Só funciona se o pedido estiver "pendente". Retorna o pedido atualizado.
 export async function cancelarPedido(id) {
   const { data } = await api.patch(`/pedidos/${id}/cancelar`);
   return data;
 }
 
-// Taxa de entrega fixa definida na API (rota pública). Devolve o valor como texto: "5.00".
+// Taxa de entrega fixa que vem da API. Volta como texto: "5.00".
 export async function buscarTaxaEntrega() {
   const { data } = await api.get('/pedidos/taxa-entrega');
   return data.taxa_entrega;
 }
 
-// Só ids e quantidades: nome, preço e total são calculados pela API. Devolve o pedido criado.
+// Manda só ids e quantidades, o resto a API calcula. Retorna o pedido criado.
 export async function criarPedido({ enderecoId, itens }) {
   const { data } = await api.post('/pedidos', {
     endereco_id: enderecoId,
@@ -29,13 +29,13 @@ export async function criarPedido({ enderecoId, itens }) {
 
 // --- Admin ---
 
-// Todos os pedidos (com itens e { cliente: { id, nome, email } }), do mais recente ao mais antigo.
+// Todos os pedidos (com itens e cliente), do mais novo para o mais antigo.
 export async function listarTodosPedidos() {
   const { data } = await api.get('/pedidos');
   return data;
 }
 
-// Avança ou cancela um pedido. A API só aceita as transições do fluxo. Devolve o pedido atualizado.
+// Avança ou cancela o pedido. A API só aceita as mudanças do fluxo.
 export async function alterarStatusPedido(id, status) {
   const { data } = await api.patch(`/pedidos/${id}/status`, { status });
   return data;

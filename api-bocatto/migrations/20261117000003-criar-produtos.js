@@ -5,7 +5,7 @@ module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('produtos', {
       id: { type: Sequelize.INTEGER, primaryKey: true, autoIncrement: true },
-      // RESTRICT: não dá para apagar uma categoria que ainda tem produtos.
+      // Não deixa apagar categoria que ainda tem produto.
       categoria_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
@@ -21,7 +21,7 @@ module.exports = {
       atualizado_em: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.fn('now') },
     });
 
-    // O banco é a última barreira: mesmo com bug na API, não existe preço zerado.
+    // Garante no banco que o preço nunca fica zerado, mesmo se a API deixar passar.
     await queryInterface.sequelize.query(`
       ALTER TABLE produtos ADD CONSTRAINT ck_produtos_preco CHECK (preco > 0)
     `);

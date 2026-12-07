@@ -163,7 +163,7 @@ O seed cria:
 - `admin@bocatto.com` (admin);
 - `cliente@bocatto.com` (cliente), com 2 endereços ("Casa" e "Trabalho") e
   3 pedidos de exemplo (entregue, cancelado e em preparo);
-- 4 categorias e 12 produtos do cardápio.
+- 4 categorias e 10 produtos do cardápio, todos com foto.
 
 As duas contas usam a senha **`123456`** (valor de `SEED_SENHA` no `api-bocatto/.env`).
 É uma senha só para desenvolvimento: não use em produção.
@@ -264,7 +264,7 @@ Dados criados pelo `02_create_bocatto.sql`:
 | `admin@bocatto.com` | admin | `123456` |
 | `cliente@bocatto.com` | cliente (2 endereços e 3 pedidos de exemplo) | `123456` |
 
-Também cria 4 categorias e 12 produtos.
+Também cria 4 categorias e 10 produtos, todos com foto.
 
 Como rodar:
 1. No DataGrip, abra um console no data source do PostgreSQL com o banco **db-bocatto** selecionado.

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { IconeSeta } from '@/components/ui/Icones';
 import Mordida from '@/components/ui/Mordida';
 
-// Tela depois de confirmar o pedido (rota /pedido-confirmado?pedido=123).
+// Tela depois de confirmar o pedido (/pedido-confirmado?pedido=123).
 export default function PedidoConfirmado({ numero }) {
   return (
     <section className="flex flex-col items-center py-16 text-center sm:py-24">

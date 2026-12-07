@@ -1,9 +1,9 @@
 import { formatarMoeda } from '@/utils/formatadores';
 
-// Card "Resumo" do carrinho e do checkout. O botão de ação vem em `children`.
-// taxa: "5.00" | undefined (carregando) | null (não foi possível buscar).
+// Card de resumo do carrinho e do checkout. O botão vem pelo children.
+// taxa: "5.00", undefined (carregando) ou null (deu erro ao buscar).
 export default function ResumoPedido({ subtotal, taxa, children }) {
-  // Em centavos para não somar floats.
+  // Em centavos para não somar float.
   const total = taxa ? (Math.round(subtotal * 100) + Math.round(Number(taxa) * 100)) / 100 : subtotal;
 
   return (
@@ -36,6 +36,6 @@ export default function ResumoPedido({ subtotal, taxa, children }) {
   );
 }
 
-// Estilo do botão principal do resumo (Link ou button).
+// Estilo do botão principal do resumo (serve para Link ou button).
 export const classeBotaoResumo =
   'flex h-11 w-full items-center justify-center gap-2 rounded-full bg-marca text-sm font-semibold text-white transition-colors hover:bg-marca-escura focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-marca';

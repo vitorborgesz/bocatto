@@ -3,11 +3,11 @@ import path from 'node:path';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
-// Lê api-bocatto/.env (copie de .env.example), de qualquer pasta em que a API for iniciada.
+// Lê o api-bocatto/.env, não importa de qual pasta a API foi iniciada.
 dotenv.config({ path: path.resolve(import.meta.dirname, '../../.env'), quiet: true });
 
-// Todas as variáveis são validadas na inicialização. Se faltar alguma
-// obrigatória, a API não sobe (falhar cedo é melhor que falhar no meio de uma requisição).
+// Valida as variáveis logo no início. Se faltar alguma, a API nem sobe
+// (melhor quebrar aqui do que no meio de uma requisição).
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(4444),
@@ -18,14 +18,14 @@ const schema = z.object({
   POSTGRES_PASSWORD: z.string().min(1),
   POSTGRES_DATABASE: z.string().min(1),
 
-  // Chave curta pode ser descoberta por força bruta, e aí qualquer um forja tokens.
+  // Chave curta dá para descobrir na força bruta, e aí dá para falsificar token.
   JWT_SECRET: z.string().min(32, 'precisa ter pelo menos 32 caracteres'),
   JWT_EXPIRES_IN: z.string().min(1).default('8h'),
 
-  // Taxa de entrega fixa, em reais, somada a todo pedido.
+  // Taxa de entrega fixa em reais, somada em todo pedido.
   TAXA_ENTREGA: z.coerce.number().min(0).default(5),
 
-  // Origens (front-ends) liberadas no CORS, separadas por vírgula.
+  // Fronts liberados no CORS, separados por vírgula.
   CORS_ORIGINS: z
     .string()
     .default('http://localhost:4100')

@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import Mordida from '@/components/ui/Mordida';
 
-// Layout de login e cadastro: logo no topo e o formulário centralizado, sem o header da loja.
+// Layout do login e do cadastro: logo em cima e formulário no meio, sem o header.
 export default function AuthLayout({ children }) {
   return (
     <div className="flex flex-1 flex-col px-4">

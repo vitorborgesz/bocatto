@@ -16,7 +16,7 @@ module.exports = {
       complemento: { type: Sequelize.STRING(100) },
       bairro: { type: Sequelize.STRING(100), allowNull: false },
       cidade: { type: Sequelize.STRING(100), allowNull: false },
-      // Só os 8 dígitos (a API remove o hífen).
+      // Guarda só os 8 números do CEP, a API tira o hífen.
       cep: { type: Sequelize.STRING(8), allowNull: false },
       criado_em: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.fn('now') },
       atualizado_em: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.fn('now') },

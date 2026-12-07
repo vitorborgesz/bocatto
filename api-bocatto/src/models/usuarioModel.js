@@ -1,6 +1,6 @@
 import { DataTypes } from 'sequelize';
 
-// cliente: faz pedidos pelo site. admin: equipe do Bocatto (painel de pedidos e cardápio).
+// cliente faz pedidos. admin é a equipe do Bocatto (painel e cardápio).
 export const PERFIS = ['cliente', 'admin'];
 
 export default (sequelize) =>
@@ -9,7 +9,7 @@ export default (sequelize) =>
     {
       nome: { type: DataTypes.STRING(120), allowNull: false },
       email: { type: DataTypes.STRING(254), allowNull: false, unique: true },
-      // Guardamos o HASH (bcrypt), nunca a senha.
+      // Só o hash do bcrypt, a senha mesmo nunca é salva.
       senha_hash: { type: DataTypes.STRING(255), allowNull: false },
       perfil: {
         type: DataTypes.STRING(20),
@@ -21,7 +21,7 @@ export default (sequelize) =>
     },
     {
       tableName: 'usuarios',
-      // Consultas nunca devolvem o hash. Para o login: Usuario.unscoped().
+      // Nenhuma consulta devolve o hash. No login usa Usuario.unscoped().
       defaultScope: { attributes: { exclude: ['senha_hash'] } },
     },
   );

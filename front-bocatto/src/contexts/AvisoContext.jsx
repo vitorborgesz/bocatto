@@ -7,11 +7,10 @@ import { IconeCheck } from '@/components/ui/Icones';
 
 const AvisoContext = createContext(null);
 
-// Quanto tempo o aviso fica na tela.
 const DURACAO_MS = 3500;
 
-// Aviso rápido no rodapé da tela ("toast"). Um por vez: um aviso novo substitui o anterior.
-// Uso: const avisar = useAviso(); avisar({ titulo, texto, acao: { href, rotulo } })
+// Aviso rápido no rodapé (tipo um toast). Só um por vez, o novo substitui o anterior.
+// Ex.: const avisar = useAviso(); avisar({ titulo, texto, acao: { href, rotulo } })
 export function AvisoProvider({ children }) {
   const [aviso, setAviso] = useState(null);
 
@@ -21,7 +20,7 @@ export function AvisoProvider({ children }) {
     return () => clearTimeout(timer);
   }, [aviso]);
 
-  // O id muda a cada aviso: reinicia o tempo e a animação mesmo com o mesmo texto.
+  // O id muda a cada aviso, assim reinicia o tempo e a animação mesmo se o texto for igual.
   const avisar = useCallback((dados) => setAviso({ ...dados, id: Date.now() }), []);
   const fechar = () => setAviso(null);
 
@@ -29,7 +28,7 @@ export function AvisoProvider({ children }) {
     <AvisoContext.Provider value={avisar}>
       {children}
 
-      {/* bottom-20 no celular: fica acima da barra "Ver carrinho" do cardápio. */}
+      {/* No celular fica mais para cima para não cobrir a barra "Ver carrinho". */}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 sm:bottom-6">
         {aviso && (
           <div

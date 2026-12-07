@@ -4,8 +4,8 @@ import FormCadastro from '@/components/auth/FormCadastro';
 
 export const metadata = { title: 'Criar conta' };
 
-// Rota: /cadastro — cria uma conta de cliente e já entra no site.
-// Suspense: o formulário lê a URL (useSearchParams), que só existe no navegador.
+// Página /cadastro: cria a conta de cliente e já entra no site.
+// O Suspense é porque o formulário usa useSearchParams (que só existe no navegador).
 export default function CadastroPage() {
   return (
     <Suspense>
